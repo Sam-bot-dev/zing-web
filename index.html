@@ -3929,6 +3929,15 @@
             toast(payload.reason || 'You were removed by the host');
             closeVC();
           }
+          if (payload.type === 'leave') {
+            const leaverPid = payload.pid || pid;
+            const leaverName = payload.name || remotePeers.get(leaverPid)?.name || 'Friend';
+            if (remotePeers.has(leaverPid) || peerCalls.has(leaverPid) || peerConns.has(leaverPid)) {
+              removeRemotePeer(leaverPid, `${leaverName} left the call`);
+              appendVcMsg(`${leaverName} left the call.`, false);
+              if (isHostRole) broadcastRoster();
+            }
+          }
           if (payload.type === 'roster' && Array.isArray(payload.peers)) {
             payload.peers.forEach(entry => {
               if (entry.pid && entry.pid !== peer?.id) {
@@ -3954,7 +3963,13 @@
           }
         });
         conn.on('close', () => {
+          const had = remotePeers.has(pid) || peerCalls.has(pid);
+          const name = remotePeers.get(pid)?.name || 'Friend';
           peerConns.delete(pid);
+          if (had) {
+            removeRemotePeer(pid, `${name} left the call`);
+            appendVcMsg(`${name} left the call.`, false);
+          }
           if (isHostRole) broadcastRoster();
         });
       }
@@ -3977,6 +3992,18 @@
             const st = pc.iceConnectionState;
             if (st === 'checking') setConnStatus('Connecting cameras…');
             if (st === 'connected' || st === 'completed') syncGridLayout();
+            if (st === 'closed') {
+              removeRemotePeer(pid, `${remotePeers.get(pid)?.name || 'Friend'} left the call`);
+              if (isHostRole) broadcastRoster();
+            }
+            if (st === 'disconnected') {
+              setTimeout(() => {
+                if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
+                  removeRemotePeer(pid, `${remotePeers.get(pid)?.name || 'Friend'} disconnected`);
+                  if (isHostRole) broadcastRoster();
+                }
+              }, 3500);
+            }
             if (st === 'failed') {
               try { pc.restartIce?.(); } catch {}
             }
@@ -4219,7 +4246,20 @@
           ov.classList.remove('is-matching');
         }, isSkip ? 480 : 720);
       }
+      function notifyLeave() {
+        if (isRealCall && peer?.id) {
+          broadcastMsg({
+            type: 'leave',
+            pid: peer.id,
+            name: ($('#invName')?.value || (isHostRole ? 'Host' : 'Friend')).trim()
+          });
+        }
+      }
+      addEventListener('pagehide', notifyLeave);
+      addEventListener('beforeunload', notifyLeave);
+
       function closeVC() {
+        notifyLeave();
         clearInterval(vcIv); vcIv = null;
         stopLofi();
         callParticipants = [];
@@ -4229,7 +4269,7 @@
         $('#vcEmbedWrap').innerHTML = '';
         $('#vcEmbedWrap').classList.remove('is-shown');
         stopAllMedia();
-        teardownPeer();
+        setTimeout(teardownPeer, 80);
         $('#vcOverlay').classList.remove('is-open', 'is-matching', 'has-remote');
         $('#vcOverlay').setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
