@@ -1370,6 +1370,49 @@
       font-weight: 700;
     }
     .vc-overlay[data-vc-mode="music"] .vc-stage-note { display: inline-flex; }
+    /* In-Call People / Kick / Re-Add Drawer */
+    .vc-people-drawer {
+      position: absolute;
+      top: 66px;
+      right: 18px;
+      z-index: 25;
+      width: min(320px, calc(100vw - 32px));
+      max-height: min(440px, 65vh);
+      display: none;
+      flex-direction: column;
+      border-radius: 22px;
+      background: rgba(12, 13, 24, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .vc-people-drawer.is-open { display: flex; animation: slide-up 0.25s var(--ease-out); }
+    .vc-overlay[data-vc-mode="study"] .vc-people-drawer { background: rgba(13,25,20,0.92); border-color: rgba(207,229,194,0.28); }
+    .vc-overlay[data-vc-mode="music"] .vc-people-drawer { background: rgba(27,17,13,0.92); border-color: rgba(244,184,96,0.32); }
+    .vc-people-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-family: var(--font-display); font-weight: 800; font-size: 14px;
+    }
+    .vc-people-body { padding: 10px 12px; overflow-y: auto; display: grid; gap: 8px; }
+    .vc-person-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 14px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px;
+    }
+    .vc-person-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .vc-pbtn {
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.10);
+      color: #FFF; border-radius: var(--pill); padding: 4px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .vc-pbtn--kick { background: rgba(255,77,109,0.26); border-color: rgba(255,77,109,0.65); color: #FF9EB0; }
+    .vc-pbtn--add { background: rgba(77,255,166,0.20); border-color: rgba(77,255,166,0.55); color: #9BFFCB; }
+
     @media (max-width: 780px) {
       .vc-music-bar { order: 3; width: 100%; justify-content: center; }
     }
@@ -2490,11 +2533,35 @@
 
       <div style="display:flex;gap:8px;align-items:center;">
         <span class="vc-pill" id="vcSkips">∞ Free skips</span>
+        <button type="button" class="vc-pill" id="vcPeopleBtn" style="cursor:pointer;" title="Manage people in call">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="vcPeopleCount">1</span>
+        </button>
         <button type="button" class="vc-x" id="vcClose" aria-label="Exit video call">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     </div>
+
+    <!-- In-Call People / Remove & Re-Add Drawer -->
+    <aside class="vc-people-drawer" id="vcPeopleDrawer" aria-label="People in this call">
+      <div class="vc-people-head">
+        <span>People in call</span>
+        <button type="button" id="vcPeopleClose" style="border:0;background:none;color:#FFF;font-size:18px;cursor:pointer;line-height:1;">×</button>
+      </div>
+      <div class="vc-people-body">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.65;">Active</div>
+        <div id="vcActiveList" style="display:grid;gap:6px;"></div>
+
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.65;margin-top:6px;">Add Friends In</div>
+        <div id="vcQuickAddList" style="display:grid;gap:6px;"></div>
+
+        <div id="vcRemovedSection" style="display:none;margin-top:6px;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FF9EB0;margin-bottom:6px;">Removed</div>
+          <div id="vcRemovedList" style="display:grid;gap:6px;"></div>
+        </div>
+      </div>
+    </aside>
 
     <div class="vc-mid">
       <div class="vc-left">
@@ -2995,6 +3062,116 @@
       let vcPomoTotal = 1500, vcPomoLeft = 1500, vcPomoRunning = false, vcPomoIv = null, vcPomoPhase = 'Focus';
       let isHostRole = false, openJamAllowed = false, hiFiMic = false;
       let musicPlaying = false, musicTrackIdx = 0, lofiCtx = null, lofiIv = null;
+      let callParticipants = [];
+      let removedUsers = [];
+
+      function renderCallPeople() {
+        const activeBox = $('#vcActiveList');
+        const addBox = $('#vcQuickAddList');
+        const remSec = $('#vcRemovedSection');
+        const remBox = $('#vcRemovedList');
+        if (!activeBox || !addBox) return;
+
+        $('#vcPeopleCount').textContent = String(1 + callParticipants.length);
+
+        const youName = ($('#invName')?.value || 'You').trim();
+        activeBox.innerHTML = `
+          <div class="vc-person-row">
+            <div style="min-width:0;"><strong>${youName}</strong> <span style="opacity:0.65;font-size:11.5px;">${isHostRole ? '(Host)' : '(You)'}</span></div>
+            <span style="font-size:11px;opacity:0.7;">Live</span>
+          </div>`;
+
+        callParticipants.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'vc-person-row';
+          row.innerHTML = `
+            <div style="min-width:0;"><strong>${p.name}</strong><div style="font-size:11px;opacity:0.65;">${p.real ? 'Connected live' : 'In room'}</div></div>
+            <div class="vc-person-actions">
+              <button type="button" class="vc-pbtn vc-pbtn--kick" data-kick="${idx}">Remove</button>
+            </div>`;
+          row.querySelector('[data-kick]').addEventListener('click', () => removeParticipant(idx));
+          activeBox.appendChild(row);
+        });
+
+        addBox.innerHTML = '';
+        const candidates = friends.filter(f =>
+          !callParticipants.some(p => p.name.toLowerCase() === f.name.toLowerCase()) &&
+          !removedUsers.some(r => r.name.toLowerCase() === f.name.toLowerCase())
+        ).slice(0, 4);
+        if (!candidates.length) {
+          addBox.innerHTML = `<button type="button" class="vc-pbtn vc-pbtn--add" id="vcOpenQrFromPeople" style="padding:8px;">+ Share QR / Invite link</button>`;
+          $('#vcOpenQrFromPeople')?.addEventListener('click', () => openInvite(vcMode === 'study' ? 'study' : (vcMode === 'music' ? 'music' : 'video'), 'share'));
+        } else {
+          candidates.forEach(f => {
+            const row = document.createElement('div');
+            row.className = 'vc-person-row';
+            row.innerHTML = `
+              <div style="min-width:0;"><strong>${f.name}</strong><div style="font-size:11px;opacity:0.65;">${f.code}</div></div>
+              <button type="button" class="vc-pbtn vc-pbtn--add">Add in</button>`;
+            row.querySelector('button').addEventListener('click', () => addParticipantIn(f.name, f.code, false));
+            addBox.appendChild(row);
+          });
+        }
+
+        if (removedUsers.length) {
+          remSec.style.display = 'block';
+          remBox.innerHTML = '';
+          removedUsers.forEach((r, idx) => {
+            const row = document.createElement('div');
+            row.className = 'vc-person-row';
+            row.innerHTML = `
+              <div style="min-width:0;opacity:0.85;"><strong>${r.name}</strong></div>
+              <button type="button" class="vc-pbtn vc-pbtn--add">Add back</button>`;
+            row.querySelector('button').addEventListener('click', () => {
+              removedUsers.splice(idx, 1);
+              addParticipantIn(r.name, r.code, false);
+              toast(`${r.name} allowed back in!`);
+            });
+            remBox.appendChild(row);
+          });
+        } else {
+          remSec.style.display = 'none';
+        }
+      }
+
+      function addParticipantIn(name, code = '', isReal = false) {
+        if (!callParticipants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          callParticipants.push({ name, code: code || invCode, real: isReal });
+        }
+        if (!isReal) {
+          appendVcMsg(`${name} was added to the call.`, false);
+          toast(`Added ${name} in! Share QR so they connect live.`);
+          if (dataConn?.open) dataConn.send({ type: 'chat', text: `${name} was invited in.` });
+        }
+        renderCallPeople();
+      }
+
+      function removeParticipant(idx) {
+        const p = callParticipants[idx];
+        if (!p) return;
+        callParticipants.splice(idx, 1);
+        removedUsers.unshift({ name: p.name, code: p.code });
+        appendVcMsg(`Removed ${p.name} from the call.`, false);
+        toast(`Removed ${p.name}`);
+        if (p.real && isRealCall) {
+          try { if (dataConn?.open) dataConn.send({ type: 'kick', reason: 'Removed by the host.' }); } catch {}
+          setTimeout(() => {
+            try { activeCall?.close(); } catch {}
+            try { dataConn?.close(); } catch {}
+            activeCall = null; dataConn = null;
+            $('#vcOverlay').classList.remove('has-remote');
+            $('#vcRemoteVideo').srcObject = null;
+            setConnStatus('Waiting for next participant…');
+          }, 120);
+        }
+        renderCallPeople();
+      }
+
+      $('#vcPeopleBtn').addEventListener('click', () => {
+        renderCallPeople();
+        $('#vcPeopleDrawer').classList.toggle('is-open');
+      });
+      $('#vcPeopleClose').addEventListener('click', () => $('#vcPeopleDrawer').classList.remove('is-open'));
       const lofiTracks = [
         { name: 'Amber Lo-Fi', chords: [[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]], bpm: 78 },
         { name: 'Midnight Rain', chords: [[293.7,349.2,440,523.3],[220,261.6,329.6,392],[196,246.9,293.7,392],[174.6,220,261.6,349.2]], bpm: 72 },
@@ -3394,6 +3571,10 @@
             updateStageUI();
             toast(openJamAllowed ? 'Host opened the stage — play or sing live!' : 'Host switched back to Listen Together');
           }
+          if (payload.type === 'kick') {
+            toast(payload.reason || 'You were removed by the host');
+            closeVC();
+          }
           if (payload.type === 'goal' && payload.text) {
             $('#vcPeerGoal').textContent = `Goal: ${payload.text}`;
             toast(`Buddy goal: ${payload.text}`);
@@ -3402,6 +3583,13 @@
             $('#vcName').textContent = payload.name;
             $('#vcMeta').textContent = vcMode === 'study' ? 'Study buddy connected · Mic optional' : 'Connected live · WebRTC';
             if (payload.goal) $('#vcPeerGoal').textContent = `Goal: ${payload.goal}`;
+            const blocked = removedUsers.some(r => r.code && r.code === payload.code);
+            if (blocked && isHostRole) {
+              conn.send({ type: 'kick', reason: 'You were removed from this room.' });
+              setTimeout(() => { try { conn.close(); activeCall?.close(); } catch {} }, 150);
+              return;
+            }
+            addParticipantIn(payload.name, payload.code || invCode, true);
             addFriendEntry(payload.name, payload.code || invCode);
           }
         });
@@ -3661,6 +3849,8 @@
           vcIdx = (vcIdx + 1) % profiles.length; vcRepIdx = 0;
           const p = profiles[vcIdx];
           $('#vcImg').src = p.img; $('#vcName').textContent = p.name; $('#vcMeta').textContent = p.meta;
+          callParticipants = [{ name: p.name.split(',')[0], code: newCode(), real: false }];
+          renderCallPeople();
           $('#vcMsgs').innerHTML = '';
           if (interests.length) appendVcMsg(`You both like ${interestText()}. Say hi!`, false);
           appendVcMsg(p.hi, false);
@@ -3672,6 +3862,10 @@
       function closeVC() {
         clearInterval(vcIv); vcIv = null;
         stopLofi();
+        callParticipants = [];
+        removedUsers = [];
+        $('#vcPeopleDrawer')?.classList.remove('is-open');
+        $('#vcPeopleCount').textContent = '1';
         $('#vcEmbedWrap').innerHTML = '';
         $('#vcEmbedWrap').classList.remove('is-shown');
         stopAllMedia();
