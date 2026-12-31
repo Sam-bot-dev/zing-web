@@ -994,11 +994,76 @@
     }
     .vc-overlay.is-open { opacity: 1; pointer-events: auto; transform: scale(1); }
     .vc-remote { position: absolute; inset: 0; overflow: hidden; }
-    .vc-remote video {
-      width: 100%; height: 100%; object-fit: cover; display: none;
+    .vc-video-grid {
+      position: absolute;
+      inset: 0;
+      display: none;
+      gap: 6px;
+      padding: 6px;
+      background: #090A12;
+      grid-template-columns: 1fr;
     }
-    .vc-overlay.has-remote .vc-remote video { display: block; }
-    .vc-overlay.has-remote .vc-remote img { display: none; }
+    .vc-overlay.has-remote .vc-video-grid { display: grid; }
+    .vc-overlay.has-remote .vc-remote > img { display: none; }
+    .vc-video-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vc-video-grid[data-count="3"],
+    .vc-video-grid[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+    }
+    .vc-video-grid[data-count="many"] {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-auto-rows: 1fr;
+    }
+    @media (max-width: 720px) {
+      .vc-video-grid[data-count="2"] {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+      .vc-video-grid[data-count="3"],
+      .vc-video-grid[data-count="4"],
+      .vc-video-grid[data-count="many"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .vc-tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #121424;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .vc-video-grid[data-count="1"] { padding: 0; gap: 0; }
+    .vc-video-grid[data-count="1"] .vc-tile { border-radius: 0; border: 0; }
+    .vc-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vc-tile-label {
+      position: absolute;
+      left: 12px;
+      top: 66px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--pill);
+      background: rgba(9, 10, 18, 0.68);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .vc-video-grid[data-count="1"] .vc-tile-label { display: none; }
+    .vc-video-grid:not([data-count="1"]) .vc-tile-label { top: auto; bottom: 10px; }
+    .vc-remote video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
     .vc-status-dot {
       width: 9px; height: 9px; border-radius: 50%; background: var(--accent-mint);
       display: inline-block; flex-shrink: 0;
@@ -2494,7 +2559,7 @@
   <!-- ==================== FULL-SCREEN OMEGLE VC ==================== -->
   <div class="vc-overlay" id="vcOverlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="vc-remote">
-      <video id="vcRemoteVideo" autoplay playsinline></video>
+      <div class="vc-video-grid" id="vcVideoGrid" data-count="0"></div>
       <img id="vcImg" src="assets/bump-video.jpg" alt="Matched person" />
     </div>
     <canvas class="vc-canvas" id="vcCanvas"></canvas>
@@ -3056,7 +3121,143 @@
         { name: 'Daniel, 25', meta: 'Lisbon · records & travel', img: 'assets/room-music-1.jpg', hi: 'Hey from golden hour! Spinning some warm jazz right now.', rep: ['Hit that Next button or stay and vibe!', 'Adding you to reconnect anytime.'] }
       ];
       let vcIdx = -1, vcSec = 0, vcIv = null, vcStream = null, vcRepIdx = 0;
-      let peer = null, activeCall = null, dataConn = null, isRealCall = false;
+      let peer = null, isRealCall = false, hostPeerIdRef = null;
+      const peerCalls = new Map();   // remotePeerId -> MediaConnection
+      const peerConns = new Map();   // remotePeerId -> DataConnection
+      const remotePeers = new Map(); // remotePeerId -> { name, code, goal, stream }
+      function broadcastMsg(payload) {
+        peerConns.forEach(c => { try { if (c?.open) c.send(payload); } catch {} });
+      }
+      function hasOpenData() {
+        for (const c of peerConns.values()) { if (c?.open) return true; }
+        return false;
+      }
+      function replaceAllVideoTrack(track) {
+        peerCalls.forEach(call => {
+          const pc = call?.peerConnection;
+          if (!pc) return;
+          const sender = pc.getSenders().find(s => s.track?.kind === 'video' || (!s.track && track === null));
+          if (sender) sender.replaceTrack(track).catch(() => {});
+          else if (track) {
+            const emptySender = pc.getSenders().find(s => !s.track);
+            if (emptySender) emptySender.replaceTrack(track).catch(() => {});
+          }
+        });
+      }
+      function replaceAllAudioTrack(track) {
+        peerCalls.forEach(call => {
+          const sender = call?.peerConnection?.getSenders().find(s => s.track?.kind === 'audio');
+          if (sender) sender.replaceTrack(track).catch(() => {});
+        });
+      }
+      function syncGridLayout() {
+        const grid = $('#vcVideoGrid');
+        if (!grid) return;
+        const n = remotePeers.size;
+        grid.dataset.count = n >= 5 ? 'many' : String(n);
+        if (n > 0) {
+          $('#vcOverlay').classList.add('has-remote');
+          $('#vcOverlay').classList.remove('is-matching');
+          $('#vcWaitQr')?.classList.remove('is-shown');
+          $('#vcMeta').textContent = n === 1 ? 'Connected live · HD Video' : `${n + 1} people live in room`;
+          setConnStatus(`LIVE · ${n + 1} in call`);
+          if (!vcIv) {
+            vcSec = 0; $('#vcTimer').textContent = '00:00';
+            vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+          }
+        } else {
+          $('#vcOverlay').classList.remove('has-remote');
+          if (isRealCall) {
+            $('#vcOverlay').classList.add('is-matching');
+            if (isHostRole) $('#vcWaitQr')?.classList.add('is-shown');
+            setConnStatus(`LIVE · Waiting for ${invCode}`);
+          }
+        }
+        renderCallPeople();
+      }
+      function upsertRemoteTile(pid, stream, meta = {}) {
+        const prev = remotePeers.get(pid) || { name: 'Friend', code: '', goal: '', stream: null };
+        const info = { ...prev, ...meta, stream: stream || prev.stream };
+        remotePeers.set(pid, info);
+
+        const grid = $('#vcVideoGrid');
+        let tile = grid.querySelector(`[data-pid="${pid}"]`);
+        if (!tile) {
+          tile = document.createElement('div');
+          tile.className = 'vc-tile';
+          tile.dataset.pid = pid;
+          tile.innerHTML = `<video autoplay playsinline></video><span class="vc-tile-label"></span>`;
+          grid.appendChild(tile);
+        }
+        tile.querySelector('.vc-tile-label').textContent = info.goal ? `${info.name} · ${info.goal}` : info.name;
+        if (stream) {
+          const vid = tile.querySelector('video');
+          if (vid.srcObject !== stream) vid.srcObject = stream;
+          vid.playsInline = true;
+          vid.autoplay = true;
+          vid.muted = false;
+          const pr = vid.play?.();
+          if (pr?.catch) {
+            pr.catch(() => {
+              vid.muted = true;
+              vid.play?.().catch(() => {});
+              toast('Tap the screen once to unmute friend audio');
+              document.addEventListener('click', () => { vid.muted = false; }, { once: true });
+            });
+          }
+        }
+        // Sync People list & primary header name
+        if (!callParticipants.some(p => p.pid === pid)) {
+          callParticipants.push({ pid, name: info.name, code: info.code || '', real: true });
+        } else {
+          const existing = callParticipants.find(p => p.pid === pid);
+          if (existing) existing.name = info.name;
+        }
+        $('#vcName').textContent = remotePeers.size === 1 ? info.name : `Group Call (${remotePeers.size + 1})`;
+        syncGridLayout();
+      }
+      function removeRemotePeer(pid, reasonMsg) {
+        try { peerCalls.get(pid)?.close(); } catch {}
+        try { peerConns.get(pid)?.close(); } catch {}
+        peerCalls.delete(pid);
+        peerConns.delete(pid);
+        remotePeers.delete(pid);
+        const tile = $(`#vcVideoGrid [data-pid="${pid}"]`);
+        if (tile) tile.remove();
+        callParticipants = callParticipants.filter(p => p.pid !== pid);
+        if (reasonMsg) toast(reasonMsg);
+        syncGridLayout();
+      }
+      function broadcastRoster() {
+        if (!isHostRole) return;
+        const list = [];
+        remotePeers.forEach((v, k) => list.push({ pid: k, name: v.name, code: v.code }));
+        broadcastMsg({ type: 'roster', peers: list });
+      }
+      function connectMeshPeer(targetPid, label = 'Friend') {
+        if (!peer || peer.destroyed || !targetPid || targetPid === peer.id) return;
+        if (peerConns.has(targetPid) || peerCalls.has(targetPid)) return;
+        // Tie-breaker so only one side initiates the duplicate mesh dial
+        if (peer.id > targetPid && targetPid !== hostPeerIdRef) return;
+        try {
+          const conn = peer.connect(targetPid, { reliable: true });
+          bindDataConn(conn);
+          conn.on('open', () => {
+            conn.send({
+              type: 'hello',
+              name: ($('#invName').value || 'Friend').trim(),
+              code: invCode,
+              goal: vcMode === 'study' ? ($('#vcGoalInput').value || '').trim() : ''
+            });
+          });
+        } catch {}
+        if (vcStream) {
+          try {
+            const call = peer.call(targetPid, vcStream);
+            bindMediaCall(call, label);
+          } catch {}
+        }
+      }
       let localFacing = 'user', vcMicMuted = false, vcCamOff = false;
       let vcMode = 'bump'; // 'bump' | 'study' | 'music'
       let vcPomoTotal = 1500, vcPomoLeft = 1500, vcPomoRunning = false, vcPomoIv = null, vcPomoPhase = 'Focus';
@@ -3141,7 +3342,7 @@
         if (!isReal) {
           appendVcMsg(`${name} was added to the call.`, false);
           toast(`Added ${name} in! Share QR so they connect live.`);
-          if (dataConn?.open) dataConn.send({ type: 'chat', text: `${name} was invited in.` });
+          broadcastMsg({ type: 'chat', text: `${name} was invited in.` });
         }
         renderCallPeople();
       }
@@ -3153,16 +3354,13 @@
         removedUsers.unshift({ name: p.name, code: p.code });
         appendVcMsg(`Removed ${p.name} from the call.`, false);
         toast(`Removed ${p.name}`);
-        if (p.real && isRealCall) {
-          try { if (dataConn?.open) dataConn.send({ type: 'kick', reason: 'Removed by the host.' }); } catch {}
+        if (p.real && p.pid && isRealCall) {
+          const targetConn = peerConns.get(p.pid);
+          try { if (targetConn?.open) targetConn.send({ type: 'kick', reason: 'Removed by the host.' }); } catch {}
           setTimeout(() => {
-            try { activeCall?.close(); } catch {}
-            try { dataConn?.close(); } catch {}
-            activeCall = null; dataConn = null;
-            $('#vcOverlay').classList.remove('has-remote');
-            $('#vcRemoteVideo').srcObject = null;
-            setConnStatus('Waiting for next participant…');
-          }, 120);
+            removeRemotePeer(p.pid);
+            broadcastRoster();
+          }, 140);
         }
         renderCallPeople();
       }
@@ -3252,23 +3450,23 @@
       $('#vcMusicPlayBtn').addEventListener('click', () => {
         if (musicPlaying) {
           stopLofi();
-          if (dataConn?.open) dataConn.send({ type: 'music', action: 'pause' });
+          broadcastMsg({ type: 'music', action: 'pause' });
         } else {
           startLofi(musicTrackIdx);
-          if (dataConn?.open) dataConn.send({ type: 'music', action: 'play', idx: musicTrackIdx });
+          broadcastMsg({ type: 'music', action: 'play', idx: musicTrackIdx });
         }
       });
       $('#vcMusicNextBtn').addEventListener('click', () => {
         musicTrackIdx = (musicTrackIdx + 1) % lofiTracks.length;
         startLofi(musicTrackIdx);
-        if (dataConn?.open) dataConn.send({ type: 'music', action: 'play', idx: musicTrackIdx });
+        broadcastMsg({ type: 'music', action: 'play', idx: musicTrackIdx });
         toast(`Synced track: ${lofiTracks[musicTrackIdx].name}`);
       });
       $('#vcOpenMicBtn').addEventListener('click', () => {
         if (!isHostRole) { toast('Only the room host controls Open Jam stage'); return; }
         openJamAllowed = !openJamAllowed;
         updateStageUI();
-        if (dataConn?.open) dataConn.send({ type: 'stage', openJam: openJamAllowed });
+        broadcastMsg({ type: 'stage', openJam: openJamAllowed });
         toast(openJamAllowed ? 'Open Jam ON — friends can play & sing live!' : 'Listen-together mode — music focus');
       });
       $('#vcInstModeBtn').addEventListener('click', async e => {
@@ -3285,10 +3483,7 @@
             const oldAt = vcStream.getAudioTracks()[0];
             if (oldAt) { oldAt.stop(); vcStream.removeTrack(oldAt); }
             vcStream.addTrack(newAt);
-            if (activeCall?.peerConnection) {
-              const sender = activeCall.peerConnection.getSenders().find(s => s.track?.kind === 'audio');
-              if (sender) await sender.replaceTrack(newAt);
-            }
+            replaceAllAudioTrack(newAt);
             toast(hiFiMic ? 'Hi-Fi Instrument / Singing mic ON!' : 'Normal voice mic ON');
           } catch { toast('Could not switch mic mode'); }
         } else {
@@ -3302,7 +3497,7 @@
         if (!emb) { toast('Paste a Spotify track/playlist or YouTube link!'); return; }
         applyMusicEmbed(emb, raw.includes('spotify') ? 'Spotify Sync' : 'YouTube Sync');
         $('#vcMusicLinkInput').value = '';
-        if (dataConn?.open) dataConn.send({ type: 'musicEmbed', url: emb, label: raw.includes('spotify') ? 'Spotify Sync' : 'YouTube Sync' });
+        broadcastMsg({ type: 'musicEmbed', url: emb, label: raw.includes('spotify') ? 'Spotify Sync' : 'YouTube Sync' });
         toast('Playing & synced to everyone in the room!');
       });
 
@@ -3381,8 +3576,8 @@
             }
           }, 1000);
         }
-        if (broadcast && dataConn?.open) {
-          dataConn.send({ type: 'pomo', state: st });
+        if (broadcast) {
+          broadcastMsg({ type: 'pomo', state: st });
         }
       }
       $('#vcPomoToggle').addEventListener('click', () => {
@@ -3398,7 +3593,7 @@
       $('#vcGoalForm').addEventListener('submit', e => {
         e.preventDefault();
         const g = $('#vcGoalInput').value.trim(); if (!g) return;
-        if (dataConn?.open) dataConn.send({ type: 'goal', text: g });
+        broadcastMsg({ type: 'goal', text: g });
         appendVcMsg(`Study goal set: ${g}`, true);
         toast('Study goal updated & synced!');
       });
@@ -3449,10 +3644,7 @@
         }
         const lv = $('#vcLocal');
         if (lv) lv.srcObject = vcStream && vcStream.getAudioTracks().length ? new MediaStream(vcStream.getAudioTracks()) : null;
-        if (activeCall?.peerConnection) {
-          const sender = activeCall.peerConnection.getSenders().find(s => s.track?.kind === 'video');
-          if (sender) sender.replaceTrack(null).catch(() => {});
-        }
+        replaceAllVideoTrack(null);
         $('#vcPip').classList.remove('has-cam');
         $('#vcPipLbl').textContent = 'Cam off';
         $('#vcCam').classList.remove('is-active');
@@ -3471,11 +3663,15 @@
         vcCamOff = true;
       }
       function teardownPeer() {
-        try { activeCall?.close(); } catch {}
-        try { dataConn?.close(); } catch {}
+        peerCalls.forEach(c => { try { c.close(); } catch {} });
+        peerConns.forEach(c => { try { c.close(); } catch {} });
+        peerCalls.clear();
+        peerConns.clear();
+        remotePeers.clear();
         try { peer?.destroy(); } catch {}
-        activeCall = null; dataConn = null; peer = null; isRealCall = false;
-        const rv = $('#vcRemoteVideo'); if (rv) rv.srcObject = null;
+        peer = null; isRealCall = false; hostPeerIdRef = null;
+        const grid = $('#vcVideoGrid');
+        if (grid) { grid.innerHTML = ''; grid.dataset.count = '0'; }
         $('#vcOverlay').classList.remove('has-remote');
         $('#vcWaitQr')?.classList.remove('is-shown');
         setConnStatus('');
@@ -3529,10 +3725,7 @@
           lv.srcObject = vcStream;
           lv.muted = true;
           lv.play?.().catch(() => {});
-          if (activeCall?.peerConnection) {
-            const sender = activeCall.peerConnection.getSenders().find(s => s.track?.kind === 'video');
-            if (sender) await sender.replaceTrack(newVt);
-          }
+          replaceAllVideoTrack(newVt);
           vcCamOff = false;
           $('#vcPip').classList.add('has-cam');
           $('#vcPipLbl').textContent = 'You · Live';
@@ -3546,16 +3739,16 @@
         try {
           const ns = await requestMedia(isRealCall, localFacing);
           const newVt = ns.getVideoTracks()[0];
-          if (activeCall?.peerConnection && newVt) {
-            const sender = activeCall.peerConnection.getSenders().find(s => s.track?.kind === 'video');
-            if (sender) await sender.replaceTrack(newVt);
-          }
+          if (newVt) replaceAllVideoTrack(newVt);
+          const newAt = ns.getAudioTracks()[0];
+          if (newAt) replaceAllAudioTrack(newAt);
           attachLocalStream(ns);
           toast(`Switched to ${localFacing === 'user' ? 'front' : 'rear'} camera`);
         } catch { toast('Could not switch camera'); }
       }
       function bindDataConn(conn) {
-        dataConn = conn;
+        const pid = conn.peer;
+        peerConns.set(pid, conn);
         conn.on('data', payload => {
           if (!payload) return;
           if (payload.type === 'chat') appendVcMsg(payload.text, false);
@@ -3575,81 +3768,65 @@
             toast(payload.reason || 'You were removed by the host');
             closeVC();
           }
+          if (payload.type === 'roster' && Array.isArray(payload.peers)) {
+            payload.peers.forEach(entry => {
+              if (entry.pid && entry.pid !== peer?.id) {
+                connectMeshPeer(entry.pid, entry.name || 'Friend');
+              }
+            });
+          }
           if (payload.type === 'goal' && payload.text) {
             $('#vcPeerGoal').textContent = `Goal: ${payload.text}`;
+            upsertRemoteTile(pid, null, { goal: payload.text });
             toast(`Buddy goal: ${payload.text}`);
           }
           if (payload.type === 'hello' && payload.name) {
-            $('#vcName').textContent = payload.name;
-            $('#vcMeta').textContent = vcMode === 'study' ? 'Study buddy connected · Mic optional' : 'Connected live · WebRTC';
-            if (payload.goal) $('#vcPeerGoal').textContent = `Goal: ${payload.goal}`;
             const blocked = removedUsers.some(r => r.code && r.code === payload.code);
             if (blocked && isHostRole) {
               conn.send({ type: 'kick', reason: 'You were removed from this room.' });
-              setTimeout(() => { try { conn.close(); activeCall?.close(); } catch {} }, 150);
+              setTimeout(() => removeRemotePeer(pid), 150);
               return;
             }
-            addParticipantIn(payload.name, payload.code || invCode, true);
+            upsertRemoteTile(pid, null, { name: payload.name, code: payload.code || '', goal: payload.goal || '' });
             addFriendEntry(payload.name, payload.code || invCode);
+            if (isHostRole) broadcastRoster();
           }
         });
+        conn.on('close', () => {
+          peerConns.delete(pid);
+          if (isHostRole) broadcastRoster();
+        });
       }
-      function showRemoteStream(remoteStream) {
-        if (!remoteStream) return;
-        const rv = $('#vcRemoteVideo');
-        if (rv.srcObject !== remoteStream) rv.srcObject = remoteStream;
-        rv.setAttribute('playsinline', '');
-        rv.setAttribute('autoplay', '');
-        rv.muted = false;
-        const playAttempt = rv.play?.();
-        if (playAttempt && playAttempt.catch) {
-          playAttempt.catch(() => {
-            rv.muted = true;
-            rv.play?.().catch(() => {});
-            toast('Tap the screen once to turn on friend’s audio');
-            document.addEventListener('click', () => { rv.muted = false; }, { once: true });
-          });
-        }
-        $('#vcOverlay').classList.add('has-remote');
-        $('#vcOverlay').classList.remove('is-matching');
-        $('#vcWaitQr')?.classList.remove('is-shown');
-        $('#vcMeta').textContent = 'Connected live · HD Video';
-        setConnStatus('LIVE');
-        if (!vcIv) {
-          vcSec = 0; $('#vcTimer').textContent = '00:00';
-          vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
-        }
-      }
-      function bindMediaCall(call) {
-        activeCall = call; isRealCall = true;
+      function bindMediaCall(call, fallbackName = 'Friend') {
+        const pid = call.peer;
+        peerCalls.set(pid, call);
+        isRealCall = true;
         call.on('stream', remoteStream => {
-          showRemoteStream(remoteStream);
-          toast('Live video connected!');
+          upsertRemoteTile(pid, remoteStream, { name: remotePeers.get(pid)?.name || fallbackName });
+          toast(`${remotePeers.get(pid)?.name || fallbackName} joined live!`);
         });
         const pc = call.peerConnection;
         if (pc) {
           pc.addEventListener('track', ev => {
-            if (ev.streams && ev.streams[0]) showRemoteStream(ev.streams[0]);
+            if (ev.streams && ev.streams[0]) {
+              upsertRemoteTile(pid, ev.streams[0], { name: remotePeers.get(pid)?.name || fallbackName });
+            }
           });
           pc.addEventListener('iceconnectionstatechange', () => {
             const st = pc.iceConnectionState;
-            console.log('ICE state:', st);
             if (st === 'checking') setConnStatus('Connecting cameras…');
-            if (st === 'connected' || st === 'completed') setConnStatus('LIVE');
+            if (st === 'connected' || st === 'completed') syncGridLayout();
             if (st === 'failed') {
-              setConnStatus('Relay failed — tap Next or retry');
-              toast('Network blocked direct video — trying TURN relay…');
               try { pc.restartIce?.(); } catch {}
             }
-            if (st === 'disconnected') setConnStatus('Reconnecting…');
           });
         }
-        call.on('error', err => {
-          console.warn('Call error:', err);
-          setConnStatus('Call error — retry');
-        });
+        call.on('error', err => console.warn('Call error:', err));
         call.on('close', () => {
-          if (isRealCall) { toast('Friend left the call'); closeVC(); }
+          if (peerCalls.get(pid) === call) {
+            removeRemotePeer(pid, `${remotePeers.get(pid)?.name || 'Friend'} left the call`);
+            if (isHostRole) broadcastRoster();
+          }
         });
       }
 
@@ -3764,6 +3941,7 @@
         openJamAllowed = false;
         const cleanCode = targetCode.toUpperCase();
         const hostPid = codeToPeerId(cleanCode);
+        hostPeerIdRef = hostPid;
         const ov = $('#vcOverlay');
         $('#callLobby').classList.remove('is-open');
         closeM('inviteModal');
@@ -3898,14 +4076,14 @@
       $('#vcGift').addEventListener('click', () => {
         burstVC('#FF4D6D', 38);
         appendVcMsg('Sent a free Spark!', true);
-        if (dataConn?.open) dataConn.send({ type: 'spark' });
+        if (hasOpenData()) broadcastMsg({ type: 'spark' });
       });
       $('#vcInv').addEventListener('click', () => openInvite('video', 'share'));
       $('#vcRep').addEventListener('click', () => openM('reportModal'));
       function sendVc(txt) {
         appendVcMsg(txt, true);
-        if (isRealCall && dataConn?.open) {
-          dataConn.send({ type: 'chat', text: txt });
+        if (isRealCall && hasOpenData()) {
+          broadcastMsg({ type: 'chat', text: txt });
         } else {
           const p = profiles[Math.max(0, vcIdx)];
           setTimeout(() => { appendVcMsg(p.rep[vcRepIdx % p.rep.length], false); vcRepIdx++; }, 560);
