@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Zing — Meet someone fun, right now</title>
+  <meta name="description" content="One-tap full-screen video chat, quick text Bumps, study desks, music lounges, and invite links for your friends." />
+  <meta name="theme-color" content="#FFF7EB" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF4D6D'/%3E%3Cstop offset='1' stop-color='%23FF9F1C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M18.6 6.5L9.8 17.6h5.4l-1.8 7.9 8.8-11.1h-5.4l1.8-7.9z' fill='%23FFF'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+  <style>
+    /* First paint background to prevent flash */
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: #FFF7EB;
+      color: #171326;
+    }
+
+    /* ==================== SUNNY ARCADE THEME ==================== */
+    :root {
+      --bg: #FFF7EB;
+      --bg-2: #FFEBD2;
+      --card: #FFFFFF;
+      --card-2: #FFF3DF;
+      --ink: #171326;
+      --muted: #5C5470;
+      --line: rgba(23, 19, 38, 0.14);
+      --line-strong: #171326;
+      --primary: #FF4D6D;
+      --primary-2: #FF8E3C;
+      --primary-ink: #FFFFFF;
+      --secondary: #FFD13B;
+      --secondary-ink: #171326;
+      --accent-cyan: #00B8D9;
+      --accent-mint: #00C896;
+      --shadow: 0 18px 40px rgba(23, 19, 38, 0.08);
+      --btn-lip: #171326;
+      --card-border: 2px solid #171326;
+      --hard-shadow: 5px 5px 0 #171326;
+      --glow-a: rgba(255, 209, 59, 0.30);
+      --glow-b: rgba(255, 77, 109, 0.14);
+      --nav-bg: rgba(255, 247, 235, 0.90);
+    }
+
+    :root {
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --pill: 999px;
+      --radius-lg: 26px;
+      --radius-xl: 32px;
+      --wrap: 1240px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      transition: background-color 0.4s var(--ease-out), color 0.35s var(--ease-out);
+      position: relative;
+    }
+    /* Ambient top glow aura */
+    .bg-aura {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 680px 420px at 14% 6%, var(--glow-a), transparent 70%),
+        radial-gradient(ellipse 640px 420px at 88% 12%, var(--glow-b), transparent 70%);
+      transition: background 0.5s ease;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .wrap {
+      width: min(var(--wrap), calc(100% - 32px));
+      margin-inline: auto;
+    }
+    @media (min-width: 768px) {
+      .wrap { width: min(var(--wrap), calc(100% - 64px)); }
+    }
+
+    /* Focus rings */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ==================== BUTTONS (TACTILE POP) ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      cursor: pointer;
+      border-radius: var(--pill);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1;
+      min-height: 44px;
+      padding: 11px 20px;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-pop), box-shadow 0.2s var(--ease-out), background-color 0.2s, border-color 0.2s;
+    }
+    .btn:active { transform: translateY(2px) scale(0.97); }
+    .btn--primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: var(--primary-ink);
+      box-shadow: 0 4px 0 var(--btn-lip), 0 12px 28px -8px var(--primary);
+    }
+    .btn--primary:hover { transform: translateY(-2px); }
+    .btn--primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-lip); }
+    .btn--secondary {
+      background: var(--secondary);
+      color: var(--secondary-ink);
+      border: 2px solid #171326;
+      box-shadow: 3px 3px 0 #171326;
+    }
+    .btn--secondary:hover { transform: translateY(-2px); }
+    .btn--ghost {
+      background: var(--card-2);
+      color: var(--ink);
+      border: var(--card-border);
+    }
+    .btn--ghost:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .btn--danger {
+      background: rgba(255, 77, 109, 0.14);
+      color: #FF6B86;
+      border: 1px solid rgba(255, 77, 109, 0.36);
+    }
+    .btn--sm { min-height: 36px; padding: 8px 14px; font-size: 13.5px; }
+    .btn--lg { min-height: 54px; padding: 14px 28px; font-size: 16.5px; }
+
+    /* ==================== TOP APP BAR ==================== */
+    .topbar-wrap {
+      position: fixed;
+      top: 12px;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      padding: 0 12px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .topbar {
+      pointer-events: auto;
+      width: min(1180px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px 7px 12px;
+      border-radius: var(--pill);
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow), 0 12px 34px rgba(0, 0, 0, 0.16);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px -4px var(--primary);
+      transition: transform 0.3s var(--ease-pop);
+    }
+    .brand:hover .brand-mark { transform: rotate(-10deg) scale(1.08); }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    @media (min-width: 900px) { .nav-links { display: flex; } }
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: var(--pill);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.2s, background-color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); background: var(--line); }
+
+    .topbar-right { display: flex; align-items: center; gap: 7px; }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--pill);
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-pop);
+    }
+    .coin-pill:hover { transform: translateY(-1px); border-color: var(--secondary); }
+    .coin-pill.is-bump { animation: pop-bump 0.4s var(--ease-pop); }
+    @keyframes pop-bump { 50% { transform: scale(1.18); } }
+
+    .hide-sm { display: none; }
+    @media (min-width: 680px) { .hide-sm { display: inline-flex; } }
+
+    /* Live pulsing dot */
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 var(--primary);
+      animation: dot-ping 2s ease-out infinite;
+    }
+    @keyframes dot-ping {
+      0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.7); }
+      75% { box-shadow: 0 0 0 9px rgba(255, 77, 109, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
+    }
+
+    /* ==================== HERO: SPLIT PLAYFUL STACK ==================== */
+    .hero {
+      padding: 108px 0 48px;
+      overflow: hidden;
+    }
+    @media (min-width: 960px) { .hero { padding: 120px 0 64px; } }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    @media (min-width: 960px) {
+      .hero-grid { grid-template-columns: 1.08fr 0.92fr; gap: 56px; }
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--pill);
+      background: var(--card);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      animation: slide-up 0.55s var(--ease-out) both;
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(44px, 6.4vw, 82px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin: 0;
+      animation: slide-up 0.65s var(--ease-out) 0.06s both;
+    }
+    .hero-grad {
+      background: linear-gradient(125deg, var(--primary) 0%, var(--primary-2) 55%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-p {
+      margin: 18px 0 0;
+      font-size: clamp(16px, 1.4vw, 18.5px);
+      color: var(--muted);
+      max-width: 46ch;
+      animation: slide-up 0.65s var(--ease-out) 0.14s both;
+    }
+    .hero-ctas {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      animation: slide-up 0.65s var(--ease-out) 0.2s both;
+    }
+    .hero-tags {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      animation: slide-up 0.65s var(--ease-out) 0.26s both;
+    }
+    .htag {
+      padding: 7px 13px;
+      border-radius: var(--pill);
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-pop);
+    }
+    .htag:hover {
+      color: var(--ink);
+      border-color: var(--primary);
+      transform: translateY(-2px) rotate(-1deg);
+    }
+
+    /* Interactive Stacked Photo Deck (Right Hero!) */
+    .deck-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: slide-up 0.72s var(--ease-out) 0.16s both;
+    }
+    .deck-stage {
+      position: relative;
+      width: min(370px, 100%);
+      height: clamp(390px, 46vw, 465px);
+      perspective: 1100px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      overflow: hidden;
+      background: var(--card);
+      border: 2.5px solid var(--line-strong);
+      box-shadow: var(--hard-shadow), var(--shadow);
+      cursor: grab;
+      transition: transform 0.5s var(--ease-pop), opacity 0.4s var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .deck-card:active { cursor: grabbing; }
+    .deck-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      pointer-events: none;
+    }
+    .deck-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, transparent 45%, rgba(7,8,16,0.84) 100%);
+      pointer-events: none;
+    }
+    .deck-sticker {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--pill);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+    .deck-sticker--alt { background: var(--secondary); color: var(--secondary-ink); }
+    .deck-sticker--cyan { background: var(--accent-cyan); color: #08121B; }
+    .deck-info {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      color: #FFFFFF;
+    }
+    .deck-info h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.025em;
+    }
+    .deck-info p {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.84);
+    }
+
+    /* Floating mini stickers around deck */
+    .float-badge {
+      position: absolute;
+      z-index: 8;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 16px;
+      background: var(--card);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow), 0 12px 26px rgba(0,0,0,0.22);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      pointer-events: none;
+      animation: gentle-bob 4.2s ease-in-out infinite alternate;
+    }
+    @media (min-width: 640px) { .float-badge { display: inline-flex; } }
+    .float-badge--tr { top: 22px; right: -22px; transform: rotate(6deg); }
+    .float-badge--bl { bottom: 68px; left: -28px; transform: rotate(-6deg); animation-delay: -1.7s; }
+    @keyframes gentle-bob {
+      from { transform: translateY(-6px) rotate(5deg); }
+      to { transform: translateY(6px) rotate(2deg); }
+    }
+
+    .deck-controls {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .deck-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: var(--card-border);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--hard-shadow), 0 10px 20px rgba(0,0,0,0.16);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-pop), background-color 0.2s, color 0.2s;
+    }
+    .deck-btn:hover { transform: scale(1.12); background: var(--card-2); }
+    /* Classic Omegle-style Interest Input Box */
+    .interest-box {
+      margin-top: 22px;
+      padding: 10px;
+      border-radius: 22px;
+      background: var(--card);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow), 0 12px 30px rgba(0,0,0,0.18);
+      max-width: 520px;
+      animation: slide-up 0.65s var(--ease-out) 0.16s both;
+    }
+    .interest-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 6px 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .interest-field {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 15px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .interest-field input {
+      flex: 1;
+      min-width: 140px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .interest-field input:focus { outline: none; }
+    .itag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--pill);
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .itag button {
+      border: 0;
+      background: none;
+      color: inherit;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+    .deck-btn--go {
+      width: auto;
+      padding: 0 24px;
+      border-radius: var(--pill);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-ink);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14.5px;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      gap: 7px;
+    }
+
+    /* ==================== FUN MARQUEE ==================== */
+    .marquee {
+      overflow: hidden;
+      padding: 14px 0;
+      background: var(--primary);
+      color: var(--primary-ink);
+      transform: rotate(-0.6deg) scale(1.02);
+      margin: 10px 0 40px;
+      box-shadow: 0 12px 28px -12px var(--primary);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 28px;
+      width: max-content;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+      animation: mq 28s linear infinite;
+    }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes mq { to { transform: translateX(-50%); } }
+    .marquee-item { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+    /* ==================== BENTO PLAYGROUND ==================== */
+    .section { padding: 34px 0 44px; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .sec-h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+      margin: 6px 0 0;
+    }
+    .tile {
+      background: var(--card);
+      border: var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--hard-shadow), var(--shadow);
+      transition: transform 0.28s var(--ease-out), border-color 0.25s, background-color 0.35s;
+    }
+    @media (min-width: 640px) { .tile { padding: 26px; } }
+
+    /* ROOMS TABS & WORKBENCH */
+    .room-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: var(--pill);
+      background: var(--card);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow);
+    }
+    .rtab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 9px 18px;
+      border-radius: var(--pill);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-pop);
+    }
+    .rtab.is-active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      transform: scale(1.03);
+    }
+    .rtab[data-vibe-tab="study"].is-active { background: var(--accent-cyan); color: #07131B; }
+    .rtab[data-vibe-tab="music"].is-active { background: var(--secondary); color: #171326; }
+    .rtab[data-vibe-tab="chill"].is-active { background: var(--primary); color: var(--primary-ink); }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 940px) {
+      .room-grid { grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
+    }
+    .room-photo {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 310px;
+      background: #141624;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      color: #FFFFFF;
+    }
+    .room-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.35s, transform 0.7s var(--ease-out);
+    }
+    .room-photo:hover img { transform: scale(1.04); }
+    .room-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.12) 48%, rgba(0,0,0,0.82) 100%);
+      pointer-events: none;
+    }
+    .room-photo__top, .room-photo__bottom { position: relative; z-index: 2; }
+    .room-photo__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .glass-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--pill);
+      background: rgba(12, 14, 24, 0.58);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .room-photo h3 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.6vw, 32px);
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.025em;
+    }
+    .room-photo p { margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.84); }
+
+    .vibe-pane { display: none; flex-direction: column; gap: 14px; animation: slide-up 0.35s var(--ease-out); }
+    .vibe-pane.is-active { display: flex; }
+
+    .pomo-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .pomo-ring { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
+    .pomo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .pomo-time {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .field-input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--card-2);
+      color: var(--ink);
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    .vinyl-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .vinyl {
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--secondary) 0%, var(--secondary) 17%, #14141F 18%, #282A3D 38%, #13131E 40%, #242638 66%, #0D0E17 100%);
+      animation: spin 6s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl.is-playing { animation-play-state: running; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .queue-item.is-current { border-color: var(--secondary); }
+    .vote-pill {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--pill);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 175px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 18px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .cmsg {
+      font-size: 13.5px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .cmsg strong { color: var(--primary); margin-right: 5px; }
+
+    .host-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 14px;
+      margin-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--ink);
+      border-radius: var(--pill);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-pop);
+    }
+    .chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .chip.is-on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+    /* Compact room cards row */
+    .dir-row {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 780px) { .dir-row { grid-template-columns: repeat(3, 1fr); } }
+    .dir-mini {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px;
+      border-radius: 22px;
+      background: var(--card);
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow);
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-pop), border-color 0.2s;
+    }
+    .dir-mini:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .dir-mini img { width: 66px; height: 66px; border-radius: 16px; object-fit: cover; flex-shrink: 0; }
+    .dir-mini h4 { font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); }
+    .dir-mini span { font-size: 12.5px; color: var(--muted); }
+
+    /* BENTO 2-COL: GIFTS + INVITE/SAFETY */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 960px) { .bento-2 { grid-template-columns: 1.15fr 0.85fr; } }
+
+    .gift-stage {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 220px;
+      background: #141222;
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .gift-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+    .gift-stage::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.82) 100%);
+    }
+    #giftCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+    .gift-feed { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 6px; }
+    .g-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--pill);
+      background: rgba(12, 14, 24, 0.72);
+      backdrop-filter: blur(8px);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .g-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 8px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-pop), border-color 0.2s;
+    }
+    .g-btn:hover { transform: translateY(-3px) scale(1.03); border-color: var(--primary); }
+    .g-btn strong { font-family: var(--font-display); font-size: 13px; }
+    .g-btn span { font-size: 11.5px; color: var(--primary); font-weight: 700; }
+
+    /* Quick Friend Invite Card */
+    .invite-box-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 6px 6px 14px;
+      border-radius: 18px;
+      background: var(--card-2);
+      border: 1px dashed var(--line-strong);
+      margin: 14px 0;
+    }
+    .invite-box-inline input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .invite-box-inline input:focus { outline: none; }
+
+    /* Quick Safety Tiles */
+    .safe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .safe-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .safe-item strong { display: block; font-family: var(--font-display); font-size: 14.5px; margin-bottom: 3px; }
+    .safe-item span { font-size: 12.5px; color: var(--muted); }
+
+    /* Mood Launcher Strip */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (min-width: 780px) { .mood-grid { grid-template-columns: repeat(3, 1fr); } }
+    .mood-card {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border-radius: 26px;
+      border: var(--card-border);
+      box-shadow: var(--hard-shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: transform 0.25s var(--ease-pop);
+    }
+    .mood-card:hover { transform: translateY(-4px) rotate(-0.5deg); }
+    .mood-card--a { background: linear-gradient(135deg, #FF4D6D, #FF8E3C); color: #FFFFFF; }
+    .mood-card--b { background: linear-gradient(135deg, #00B8D9, #36E5B2); color: #06181F; }
+    .mood-card--c { background: linear-gradient(135deg, #FFD13B, #FF9E3D); color: #1A1412; }
+    .mood-card h3 { font-family: var(--font-display); font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.025em; }
+    .mood-card p { margin: 0; font-size: 14px; opacity: 0.9; font-weight: 500; }
+
+    /* ==================== FULL-SCREEN OMEGLE VC ==================== */
+    .vc-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #090A12;
+      color: #F7F7FB;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.3s var(--ease-out), transform 0.34s var(--ease-out);
+      overflow: hidden;
+    }
+    .vc-overlay.is-open { opacity: 1; pointer-events: auto; transform: scale(1); }
+    .vc-remote { position: absolute; inset: 0; overflow: hidden; }
+    .vc-remote img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+      animation: vc-zoom 18s ease-in-out infinite alternate;
+    }
+    @keyframes vc-zoom { from { transform: scale(1.02); } to { transform: scale(1.08); } }
+    .vc-remote::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(9,10,18,0.6) 0%, transparent 28%, transparent 66%, rgba(9,10,18,0.82) 100%);
+    }
+    .vc-overlay.is-matching .vc-remote img { opacity: 0.14; filter: blur(18px); }
+    .vc-matching {
+      position: absolute; inset: 0; z-index: 4; display: none;
+      flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .vc-overlay.is-matching .vc-matching { display: flex; }
+    .vc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+    .vc-top {
+      position: relative; z-index: 10; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      padding: max(14px, env(safe-area-inset-top)) 18px 10px;
+    }
+    .vc-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: var(--pill);
+      background: rgba(12, 13, 24, 0.66); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.16); font-size: 13px; font-weight: 700; color: #FFF;
+    }
+    .vc-x {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(12,13,24,0.66);
+      color: #FFF; display: grid; place-items: center; cursor: pointer;
+    }
+    .vc-x:hover { background: var(--primary); }
+    .vc-mid {
+      position: relative; z-index: 8; flex: 1; display: flex;
+      align-items: flex-end; justify-content: space-between; gap: 16px;
+      padding: 10px 18px 14px; min-height: 0;
+    }
+    .vc-left { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+    .vc-pip {
+      position: relative; width: clamp(118px, 15vw, 210px); aspect-ratio: 3/4;
+      border-radius: 22px; overflow: hidden; background: #141626;
+      border: 2.5px solid var(--primary); box-shadow: 0 20px 44px rgba(0,0,0,0.5);
+    }
+    .vc-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+    .vc-pip.has-cam video { display: block; }
+    .vc-pip-ph {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center;
+      font-size: 11.5px; color: rgba(255,255,255,0.78);
+    }
+    .vc-pip.has-cam .vc-pip-ph { display: none; }
+    .vc-avatar {
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #FFF; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800;
+    }
+    .vc-pip-lbl {
+      position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: var(--pill);
+      background: rgba(0,0,0,0.68); font-size: 11px; font-weight: 700;
+    }
+    .vc-name h2 { font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px); margin: 0; }
+    .vc-name p { margin: 2px 0 0; font-size: 13.5px; color: rgba(255,255,255,0.82); }
+    .vc-chat {
+      width: min(350px, 100%); max-height: min(420px, 54vh);
+      display: flex; flex-direction: column; border-radius: 24px;
+      background: rgba(12, 13, 24, 0.70); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.16); overflow: hidden;
+    }
+    .vc-chat.is-hidden { opacity: 0; pointer-events: none; transform: translateX(24px); }
+    .vc-chat-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+    .vbub {
+      align-self: flex-start; max-width: 85%; padding: 8px 12px;
+      border-radius: 14px 14px 14px 4px; background: rgba(255,255,255,0.10); font-size: 13px;
+    }
+    .vbub--me {
+      align-self: flex-end; border-radius: 14px 14px 4px 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #FFF; font-weight: 600;
+    }
+    .vc-ice-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+    .vc-ice {
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #FFF; border-radius: var(--pill); padding: 5px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .vc-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .vc-form input {
+      flex: 1; min-width: 0; border-radius: var(--pill); border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #FFF; padding: 9px 12px; font-size: 13px;
+    }
+    .vc-dock-wrap { position: relative; z-index: 12; display: flex; justify-content: center; padding: 4px 14px max(16px, env(safe-area-inset-bottom)); }
+    .vc-dock {
+      display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: var(--pill);
+      background: rgba(12, 13, 24, 0.78); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .vc-next {
+      min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--pill);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #FFF;
+      font-family: var(--font-display); font-weight: 800; font-size: 15px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .vc-ib {
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08); color: #FFF; display: grid; place-items: center; cursor: pointer;
+    }
+    .vc-ib.is-active { background: var(--secondary); color: #171326; border-color: var(--secondary); }
+    .vc-ib.is-off { background: rgba(255,77,109,0.24); border-color: rgba(255,77,109,0.6); color: #FF8AA0; }
+    @media (max-width: 780px) {
+      .vc-mid { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+      .vc-left { flex-direction: row; justify-content: space-between; align-items: flex-end; width: 100%; }
+      .vc-pip { width: 92px; order: 2; }
+      .vc-pip-ph { padding-bottom: 22px; }
+      #vcCamHint { display: none; }
+      .vc-name { order: 1; max-width: calc(100% - 104px); }
+      .vc-chat { width: 100%; max-height: 34vh; }
+      .vc-chat.is-hidden { display: none; }
+      .vc-dock { width: 100%; gap: 4px; padding: 6px; }
+      .vc-ib { width: 38px; height: 38px; flex-shrink: 0; }
+      .vc-next { flex: 1; min-height: 38px; padding: 0 12px; font-size: 13.5px; justify-content: center; }
+    }
+
+    /* ==================== FOOTER ==================== */
+    .footer { padding: 42px 0 36px; border-top: 1px solid var(--line); margin-top: 28px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-mark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(46px, 8vw, 90px);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      background: linear-gradient(125deg, var(--primary), var(--primary-2), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .footer-links button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+    .footer-links button:hover, .footer-links a:hover { color: var(--primary); }
+
+    /* ==================== MODALS & TOASTS ==================== */
+    .modal-bd {
+      position: fixed; inset: 0; z-index: 240;
+      background: rgba(8, 9, 16, 0.65); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 18px;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s;
+    }
+    .modal-bd.is-open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: min(460px, 100%); max-height: 88dvh; overflow-y: auto;
+      background: var(--card); color: var(--ink);
+      border: var(--card-border); border-radius: 28px; padding: 24px;
+      box-shadow: var(--hard-shadow), 0 32px 72px rgba(0,0,0,0.4);
+      transform: scale(0.95); transition: transform 0.28s var(--ease-pop);
+    }
+    .modal-bd.is-open .modal { transform: scale(1); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin: 0; }
+    .share-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .share-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 11px 6px; border-radius: 16px; border: 1px solid var(--line);
+      background: var(--card-2); color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .share-btn:hover { border-color: var(--primary); }
+    .reason-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--card-2); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 8px;
+    }
+    .reason-btn.is-selected { border-color: var(--primary); background: rgba(255,77,109,0.14); }
+
+    .invite-bar {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 120; display: none; align-items: center; gap: 10px;
+      padding: 9px 12px 9px 16px; border-radius: var(--pill);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #FFF;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.38); font-size: 13.5px; font-weight: 700; max-width: calc(100vw - 24px);
+    }
+    .invite-bar.is-open { display: flex; }
+
+    .toasts {
+      position: fixed; right: 16px; bottom: 16px; z-index: 260;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    @media (max-width: 780px) { .toasts { bottom: 78px; left: 16px; right: 16px; align-items: center; } }
+    .toast {
+      padding: 11px 16px; border-radius: var(--pill);
+      background: var(--card-2); color: var(--ink);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.32);
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      animation: slide-up 0.3s var(--ease-pop);
+    }
+
+    /* ==================== QR & FRIENDS HUB ==================== */
+    .inline-qr-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0 12px;
+      padding: 12px;
+      border-radius: 20px;
+      background: var(--card-2);
+      border: 2px solid #171326;
+    }
+    .qr-frame {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+      padding: 6px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid #171326;
+      display: grid;
+      place-items: center;
+    }
+    .qr-frame img, .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .qr-frame--lg {
+      width: 210px;
+      height: 210px;
+      margin: 12px auto;
+      padding: 10px;
+      border-radius: 20px;
+      box-shadow: 4px 4px 0 #171326;
+    }
+    .friend-code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--pill);
+      background: var(--secondary);
+      border: 2px solid #171326;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+    .hub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--card-2);
+      border: 2px solid #171326;
+      margin-bottom: 14px;
+    }
+    .hub-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .hub-tab.is-active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .hub-pane { display: none; }
+    .hub-pane.is-active { display: block; }
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #171326;
+      border: 2px solid #171326;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+    .scanner-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .scanner-box.is-scanning video { display: block; }
+    .scanner-box.is-scanning .scanner-ph { display: none; }
+    .scanner-frame {
+      position: absolute;
+      width: 58%;
+      aspect-ratio: 1;
+      border: 3px solid var(--secondary);
+      border-radius: 18px;
+      box-shadow: 0 0 0 999px rgba(23, 19, 38, 0.35);
+      pointer-events: none;
+      display: none;
+    }
+    .scanner-box.is-scanning .scanner-frame { display: block; }
+    .friends-list {
+      display: grid;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1.5px solid #171326;
+    }
+    .friend-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1.5px solid #171326;
+    }
+
+    @media (max-width: 520px) {
+      .inline-qr-row { flex-direction: column; text-align: center; }
+      .qr-frame { width: 136px; height: 136px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-aura" aria-hidden="true"></div>
+
+  <!-- ==================== TOP APP BAR ==================== -->
+  <div class="topbar-wrap">
+    <nav class="topbar" aria-label="Main navigation">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M13.8 2.5L4.5 14h6.4l-1.7 7.5 9.3-11.5h-6.4l1.7-7.5z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span>zing</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#rooms">Rooms</a></li>
+        <li><a href="#reactions">Reactions</a></li>
+        <li><a href="#moods">Moods</a></li>
+        <li><a href="#safety">Safety</a></li>
+      </ul>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn--ghost btn--sm" id="navInviteBtn">Add / QR</button>
+        <button type="button" class="btn btn--primary btn--sm" id="navVideoBtn">Start Video</button>
+      </div>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- ==================== HERO: SPLIT PLAYFUL STACK ==================== -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span class="live-dot"></span>
+            <span>100% Free · No signup · No limits</span>
+          </div>
+
+          <h1 class="hero-h1">
+            Talk to strangers.<br/>
+            <span class="hero-grad">Make it fun.</span>
+          </h1>
+
+          <p class="hero-p">
+            Omegle-style full-screen video and text chat — upgraded with shared Study, Music &amp; Chill rooms and instant invite links for your friends.
+          </p>
+
+          <!-- Classic Omegle-inspired Interest Matcher -->
+          <div class="interest-box">
+            <div class="interest-label">
+              <span>What do you wanna talk about?</span>
+              <span style="color:var(--primary);">Press Enter</span>
+            </div>
+            <div class="interest-field" id="interestField">
+              <span id="interestChips" style="display:contents;"></span>
+              <input id="interestInput" type="text" placeholder="Add interests (anime, music, coding…)" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="hero-ctas">
+            <button type="button" class="btn btn--primary btn--lg" id="heroVideoBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>
+              Video
+            </button>
+            <button type="button" class="btn btn--secondary btn--lg" id="heroChatBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Text
+            </button>
+            <button type="button" class="btn btn--ghost btn--lg" id="heroInviteBtn">
+              Invite Friends
+            </button>
+          </div>
+
+          <div class="hero-tags" id="heroVibeTags">
+            <button type="button" class="htag" data-add-int="Study">+ Study</button>
+            <button type="button" class="htag" data-add-int="Music">+ Music</button>
+            <button type="button" class="htag" data-add-int="Late Night">+ Late Night</button>
+            <button type="button" class="htag" data-add-int="Gaming">+ Gaming</button>
+            <button type="button" class="htag" data-add-int="Coffee">+ Coffee</button>
+          </div>
+        </div>
+
+        <!-- Interactive Swipeable Deck -->
+        <div class="deck-zone">
+          <div class="float-badge float-badge--tr">
+            <span class="live-dot"></span> Spinning Vinyl
+          </div>
+          <div class="float-badge float-badge--bl">
+            <span style="width:9px;height:9px;border-radius:50%;background:var(--accent-mint);"></span> 25:00 Focus
+          </div>
+
+          <div class="deck-stage" id="deckStage" aria-label="Swipeable hangout preview cards"></div>
+
+          <div class="deck-controls">
+            <button type="button" class="deck-btn" id="deckSkipBtn" aria-label="Next preview card" title="Next">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="button" class="deck-btn deck-btn--go" id="deckJoinBtn">
+              Jump in
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="deck-btn" id="deckInviteBtn" aria-label="Invite a friend" title="Invite link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vibrant diagonal marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <!-- ==================== HANGOUT ROOMS ==================== -->
+    <section class="section" id="rooms">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker">Hangout Rooms</span>
+            <h2 class="sec-h2">Pick a mood. Pull up a chair.</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <div class="room-tabs" role="tablist">
+              <button type="button" class="rtab is-active" data-vibe-tab="study">Study</button>
+              <button type="button" class="rtab" data-vibe-tab="music">Music</button>
+              <button type="button" class="rtab" data-vibe-tab="chill">Chill</button>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" id="createRoomBtn">+ Create Room</button>
+          </div>
+        </div>
+
+        <div class="tile room-grid" id="roomStage" data-vibe="study">
+          <div class="room-photo">
+            <img id="roomImg" src="assets/room-study-1.jpg" alt="Room atmosphere" />
+            <div class="room-photo__top">
+              <span class="glass-tag"><span class="live-dot"></span><span id="roomChip">Study · Mic muted</span></span>
+              <span class="glass-tag tabular" id="roomCount">18 vibing</span>
+            </div>
+            <div class="room-photo__bottom">
+              <h3 id="roomTitle">Sunlit 25/5 Focus Desk</h3>
+              <p id="roomMeta">Hosted by Maya · Quiet timer, chat check-ins on breaks</p>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <!-- Study Pane -->
+            <div class="vibe-pane is-active" data-pane="study">
+              <div class="pomo-row">
+                <div class="pomo-ring">
+                  <svg viewBox="0 0 108 108">
+                    <circle cx="54" cy="54" r="46" fill="none" stroke="rgba(23,19,38,0.12)" stroke-width="8"/>
+                    <circle id="pomoArc" cx="54" cy="54" r="46" fill="none" stroke="var(--accent-cyan)" stroke-width="8" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="0"/>
+                  </svg>
+                  <div class="pomo-time tabular" id="pomoTime">25:00</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-cyan);" id="pomoLabel">Focus Sprint</div>
+                  <div style="font-family:var(--font-display);font-weight:800;font-size:20px;margin:2px 0 10px;">Shared timer</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn--primary btn--sm" id="pomoToggle">Start</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="pomoBreak">5m Break</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="pomoReset">Reset</button>
+                  </div>
+                </div>
+              </div>
+              <input class="field-input" type="text" value="Finishing chapter 4 &amp; sketching ideas" aria-label="Your study desk note" />
+            </div>
+
+            <!-- Music Pane -->
+            <div class="vibe-pane" data-pane="music">
+              <div class="vinyl-row">
+                <div class="vinyl is-playing" id="vinylDisc"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:11.5px;font-weight:800;color:var(--secondary);text-transform:uppercase;">Now Spinning</div>
+                  <div id="nowTitle" style="font-family:var(--font-display);font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Amber Window (Vinyl)</div>
+                  <div id="nowArtist" style="font-size:12.5px;color:var(--muted);">Nora &amp; Tape Club</div>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" id="vinylBtn">Pause</button>
+              </div>
+              <div id="musicQueue" style="display:grid;gap:7px;"></div>
+              <form id="addTrackForm" style="display:flex;gap:8px;">
+                <input id="trackInput" class="field-input" type="text" placeholder="Add a song to the queue…" />
+                <button type="submit" class="btn btn--secondary btn--sm">Queue</button>
+              </form>
+            </div>
+
+            <!-- Chill Pane -->
+            <div class="vibe-pane" data-pane="chill">
+              <div class="chat-box" id="chillFeed">
+                <div class="cmsg"><strong>Rohan:</strong> Iced coffee made — who's awake?</div>
+                <div class="cmsg"><strong>Sana:</strong> Me! Drop a weekend plan or a meme.</div>
+                <div class="cmsg"><strong>Dev:</strong> Welcome in, invite your friends below!</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="chip quick-msg" data-msg="Good vibes only tonight!">Good vibes</button>
+                <button type="button" class="chip quick-msg" data-msg="Who wants to hop in video?">Video chat?</button>
+                <button type="button" class="chip quick-msg" data-msg="Drop your favorite song!">Song rec?</button>
+              </div>
+              <form id="chillForm" style="display:flex;gap:8px;">
+                <input id="chillInput" class="field-input" type="text" placeholder="Say something fun…" />
+                <button type="submit" class="btn btn--primary btn--sm">Send</button>
+              </form>
+            </div>
+
+            <div class="host-strip">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Room tools</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="chip" id="hostMute">Mute all</button>
+                <button type="button" class="chip" id="hostLock">Lock</button>
+                <button type="button" class="chip is-on" id="roomInviteBtn">Invite friends</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dir-row" id="dirRow"></div>
+      </div>
+    </section>
+
+    <!-- ==================== BENTO: FREE REACTIONS + INVITE & SAFETY ==================== -->
+    <section class="section" id="reactions">
+      <div class="wrap bento-2">
+        <!-- Free Reactions Tile -->
+        <div class="tile">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+            <div>
+              <span class="sec-kicker">Unlimited &amp; Free</span>
+              <h2 class="sec-h2" style="font-size:clamp(24px,3vw,34px);">Toss reactions live.</h2>
+            </div>
+            <span class="glass-tag" style="background:var(--card-2);color:var(--ink);border-color:var(--line);">Always Free</span>
+          </div>
+
+          <div class="gift-stage">
+            <img src="assets/room-chill-2.jpg" alt="Evening rooftop lounge" />
+            <canvas id="giftCanvas"></canvas>
+            <div class="gift-feed" id="giftFeed">
+              <div class="g-pill"><span style="width:8px;height:8px;border-radius:50%;background:var(--secondary);"></span><span><strong>Maya</strong> tossed a Lantern</span></div>
+            </div>
+          </div>
+
+          <div class="gift-grid" id="giftGrid">
+            <button type="button" class="g-btn" data-gift="Spark" data-color="#FF4D6D">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#FF4D6D"><path d="M13.5 2L5 13h6l-1.5 9L19 11h-6l.5-9z"/></svg>
+              <strong>Spark</strong><span>Free</span>
+            </button>
+            <button type="button" class="g-btn" data-gift="Matcha" data-color="#4DFFA6">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="13" rx="3" fill="#4DFFA6"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="#083022" stroke-width="2"/></svg>
+              <strong>Matcha</strong><span>Free</span>
+            </button>
+            <button type="button" class="g-btn" data-gift="Heart" data-color="#FF7AA2">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#FF7AA2"><path d="M12 21s-7-4.5-9.2-9C.9 8.2 3.3 4.5 7.2 4.5c2.2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.6-2.8 4.8-2.8 3.9 0 6.3 3.7 4.4 7.5C19 16.5 12 21 12 21z"/></svg>
+              <strong>Heart</strong><span>Free</span>
+            </button>
+            <button type="button" class="g-btn" data-gift="Vinyl" data-color="#FFC93C">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#171726"/><circle cx="12" cy="12" r="3.5" fill="#FFC93C"/></svg>
+              <strong>Vinyl</strong><span>Free</span>
+            </button>
+            <button type="button" class="g-btn" data-gift="Lantern" data-color="#FF8A3D">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="5" width="11" height="13" rx="5.5" fill="#FF8A3D"/><path d="M9 5h6M9 18h6M12 18v3" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <strong>Lantern</strong><span>Free</span>
+            </button>
+            <button type="button" class="g-btn" data-gift="Crown" data-color="#36D6FF">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#36D6FF"><path d="M3 18L5 7l5 5 2-6 2 6 5-5 2 11H3z"/></svg>
+              <strong>Crown</strong><span>Free</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Instant Invite + Safety Tile -->
+        <div style="display:flex;flex-direction:column;gap:20px;" id="safety">
+          <div class="tile">
+            <span class="sec-kicker">Scan · Code · Link</span>
+            <h2 class="sec-h2" style="font-size:clamp(22px,2.8vw,30px);">Add friends in 2 seconds.</h2>
+            <p style="margin:6px 0 0;font-size:14px;color:var(--muted);">Have your friend scan this QR from your laptop, or send them your code/link.</p>
+
+            <div class="inline-qr-row">
+              <div class="qr-frame" id="inlineQr" aria-label="Scannable invite QR code"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Your Friend Code</div>
+                <div class="friend-code-badge tabular" id="inlineCodeBadge" style="margin:5px 0 8px;">ZING-4K8M</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;">
+                  <button type="button" class="btn btn--primary btn--sm" id="inlineCopyBtn">Copy Link</button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="inlineScanBtn">Scan QR</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="inlineJoinForm" class="invite-box-inline" style="margin:0 0 10px;">
+              <input id="inlineJoinInput" type="text" placeholder="Paste friend's code or link to add…" autocomplete="off" />
+              <button type="submit" class="btn btn--primary btn--sm">Add</button>
+            </form>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn--ghost btn--sm" id="inlineMoreBtn">Full Friends &amp; QR Hub →</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="inlinePreviewBtn">Preview friend view</button>
+            </div>
+          </div>
+
+          <div class="tile" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="sec-kicker">Good vibes only</span>
+              <h2 class="sec-h2" style="font-size:clamp(22px,2.8vw,30px);">Keep it fun &amp; safe.</h2>
+              <div class="safe-list">
+                <div class="safe-item"><strong>1-tap exit</strong><span>Leave any call instantly.</span></div>
+                <div class="safe-item"><strong>2-tap block</strong><span>Block &amp; report anytime.</span></div>
+                <div class="safe-item"><strong>Age checks</strong><span>Age-appropriate spaces.</span></div>
+                <div class="safe-item"><strong>Active mods</strong><span>Filters + real humans.</span></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn--danger btn--sm" id="openSafetyBtn" style="margin-top:14px;align-self:flex-start;">Test block &amp; report</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MOOD LAUNCHER ==================== -->
+    <section class="section" id="moods">
+      <div class="wrap">
+        <span class="sec-kicker">Pick your night</span>
+        <h2 class="sec-h2">What are we doing tonight?</h2>
+        <div class="mood-grid">
+          <button type="button" class="mood-card mood-card--a" id="moodVideo">
+            <span style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;opacity:0.9;">Spontaneous</span>
+            <h3>"I'm bored right now"</h3>
+            <p>Jump straight into full-screen video and say hi to someone new →</p>
+          </button>
+          <button type="button" class="mood-card mood-card--b" id="moodStudy">
+            <span style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;opacity:0.8;">Focus mode</span>
+            <h3>"I need to lock in"</h3>
+            <p>Grab a quiet desk, hit the 25:00 timer, and get it done →</p>
+          </button>
+          <button type="button" class="mood-card mood-card--c" id="moodMusic">
+            <span style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;opacity:0.8;">Low-key</span>
+            <h3>"I just wanna vibe"</h3>
+            <p>Queue up tracks on the spinning vinyl lounge with everyone →</p>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-mark">zing</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:6px;">Made for good laughs, late playlists &amp; instant hangouts.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#rooms">Rooms</a>
+        <a href="#reactions">Reactions</a>
+        <a href="#safety">Safety</a>
+        <button type="button" data-policy="rules">House Rules</button>
+        <button type="button" data-policy="privacy">Privacy</button>
+        <button type="button" data-policy="terms">Terms</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULL-SCREEN OMEGLE VC ==================== -->
+  <div class="vc-overlay" id="vcOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="vc-remote"><img id="vcImg" src="assets/bump-video.jpg" alt="Matched person" /></div>
+    <canvas class="vc-canvas" id="vcCanvas"></canvas>
+    <div class="vc-matching">
+      <div class="live-dot" style="width:18px;height:18px;margin-bottom:18px;"></div>
+      <h2 id="vcMatchTitle" style="font-family:var(--font-display);font-size:32px;margin:0 0 6px;">Finding someone cool…</h2>
+      <p id="vcMatchSub" style="margin:0;color:rgba(255,255,255,0.72);">One second, matching your vibe</p>
+    </div>
+
+    <div class="vc-top">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="vc-pill tabular"><span class="live-dot"></span> zing vc · <span id="vcTimer">00:00</span></span>
+        <span class="vc-pill" id="vcVibe">Random</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="vc-pill" id="vcSkips">∞ Free skips</span>
+        <button type="button" class="vc-x" id="vcClose" aria-label="Exit video call">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="vc-mid">
+      <div class="vc-left">
+        <div class="vc-pip" id="vcPip">
+          <video id="vcLocal" autoplay playsinline muted></video>
+          <div class="vc-pip-ph">
+            <div class="vc-avatar">YOU</div>
+            <span id="vcCamHint">Tap camera for selfie</span>
+          </div>
+          <span class="vc-pip-lbl" id="vcPipLbl">Cam off</span>
+        </div>
+        <div class="vc-name">
+          <h2 id="vcName">Ananya, 22</h2>
+          <p id="vcMeta">Bengaluru · design &amp; lo-fi</p>
+        </div>
+      </div>
+
+      <aside class="vc-chat" id="vcChat">
+        <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.12);font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;">
+          <span>Live chat</span><span style="opacity:0.6;">Esc to exit</span>
+        </div>
+        <div class="vc-chat-msgs" id="vcMsgs"></div>
+        <div class="vc-ice-row">
+          <button type="button" class="vc-ice" data-ice="Hey! What's up?">Hey!</button>
+          <button type="button" class="vc-ice" data-ice="Where are you joining from?">Where from?</button>
+          <button type="button" class="vc-ice" data-ice="Favorite song right now?">Song rec?</button>
+        </div>
+        <form class="vc-form" id="vcForm">
+          <input id="vcInput" type="text" placeholder="Say hi…" autocomplete="off" />
+          <button type="submit" class="btn btn--primary btn--sm">Send</button>
+        </form>
+      </aside>
+    </div>
+
+    <div class="vc-dock-wrap">
+      <div class="vc-dock">
+        <button type="button" class="vc-next" id="vcNext">Next →</button>
+        <button type="button" class="vc-ib" id="vcMic" aria-label="Mute mic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
+        <button type="button" class="vc-ib" id="vcCam" aria-label="Toggle camera"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
+        <button type="button" class="vc-ib is-active" id="vcChatBtn" aria-label="Toggle chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+        <button type="button" class="vc-ib" id="vcGift" aria-label="Send Spark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC93C"><path d="M13.5 2L5 13h6l-1.5 9L19 11h-6l.5-9z"/></svg></button>
+        <button type="button" class="vc-ib" id="vcAddFriend" aria-label="Add as friend" title="Add Friend"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></button>
+        <button type="button" class="vc-ib" id="vcInv" aria-label="Invite friend"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+        <button type="button" class="vc-ib is-off" id="vcRep" aria-label="Report & block"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-bd" id="inviteModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
+      <div class="modal-head">
+        <h3 id="hubTitle">Friends, QR &amp; Codes</h3>
+        <button type="button" class="vc-x" id="closeInviteModal" data-close="inviteModal" aria-label="Close">×</button>
+      </div>
+
+      <div class="hub-tabs" role="tablist">
+        <button type="button" class="hub-tab is-active" data-hub="share">My QR / Link</button>
+        <button type="button" class="hub-tab" data-hub="scan">Scan QR</button>
+        <button type="button" class="hub-tab" data-hub="friends">Friends (<span id="friendCount">0</span>)</button>
+      </div>
+
+      <!-- TAB 1: Share My QR + Link + Code -->
+      <div class="hub-pane is-active" data-hub-pane="share">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;" id="invToggle">
+          <button type="button" class="btn btn--primary btn--sm" data-t="room">Current Room</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-t="video">Video Call</button>
+        </div>
+        <input id="invName" class="field-input" type="text" placeholder="Your nickname (e.g. Sammy)" maxlength="24" style="margin-bottom:8px;" />
+        <div class="qr-frame qr-frame--lg" id="modalQr" aria-label="Large scannable QR code"></div>
+        <div style="text-align:center;margin-bottom:10px;">
+          <span class="friend-code-badge tabular" id="invCode">ZING-4K8M</span>
+          <button type="button" class="chip" id="invRegen" style="margin-left:6px;">New code</button>
+        </div>
+        <div class="invite-box-inline" style="margin:0 0 8px;">
+          <input id="invUrl" type="text" readonly aria-label="Invite URL" />
+          <button type="button" class="btn btn--primary btn--sm" id="invCopy">Copy</button>
+        </div>
+        <div class="share-grid">
+          <a class="share-btn" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="share-btn" id="shTg" target="_blank" rel="noopener">Telegram</a>
+          <a class="share-btn" id="shX" target="_blank" rel="noopener">X / Post</a>
+          <button type="button" class="share-btn" id="shNat">Share</button>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" id="invPrev" style="width:100%;margin-top:10px;">Preview friend's view →</button>
+      </div>
+
+      <!-- TAB 2: Live Camera QR Scanner + Photo Upload + Manual Code -->
+      <div class="hub-pane" data-hub-pane="scan">
+        <div class="scanner-box" id="scannerBox">
+          <video id="scanVideo" autoplay playsinline muted></video>
+          <div class="scanner-frame"></div>
+          <div class="scanner-ph" style="padding:20px;text-align:center;">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#FFD13B" stroke-width="2" stroke-linecap="round" style="margin:0 auto 10px;">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4h-4z"/>
+            </svg>
+            <div style="font-family:var(--font-display);font-weight:800;font-size:16px;" id="scanStatus">Point camera at a friend's QR</div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.7);margin-top:4px;">Works on phones &amp; laptops with camera</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn--primary btn--sm" id="startScanBtn" style="flex:1;">Start Camera Scanner</button>
+          <label class="btn btn--ghost btn--sm" style="cursor:pointer;">
+            Upload QR
+            <input type="file" id="qrFileInput" accept="image/*" hidden />
+          </label>
+        </div>
+        <form id="manualCodeForm" class="invite-box-inline" style="margin:0;">
+          <input id="manualCodeInput" type="text" placeholder="Or enter code (e.g. ZING-4K8M) or URL" autocomplete="off" />
+          <button type="submit" class="btn btn--secondary btn--sm">Join</button>
+        </form>
+      </div>
+
+      <!-- TAB 3: Saved Friends List -->
+      <div class="hub-pane" data-hub-pane="friends">
+        <form id="addFriendForm" class="invite-box-inline" style="margin:0 0 10px;">
+          <input id="addFriendName" type="text" placeholder="Friend name or ZING code…" autocomplete="off" />
+          <button type="submit" class="btn btn--primary btn--sm">Add</button>
+        </form>
+        <p style="margin:0;font-size:12.5px;color:var(--muted);">Saved right on your device for easy testing on phone or laptop.</p>
+        <div class="friends-list" id="friendsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bd" id="createModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3>Create a Room</h3><button type="button" class="vc-x" data-close="createModal">×</button></div>
+      <form id="createForm" style="display:grid;gap:12px;">
+        <input id="newName" class="field-input" type="text" placeholder="Room name (e.g. Late Night Memes)" required />
+        <select id="newType" class="field-input">
+          <option value="study">Study (timer + muted default)</option>
+          <option value="music">Music (vinyl + queue)</option>
+          <option value="chill">Chill (group chat)</option>
+        </select>
+        <input id="newNote" class="field-input" type="text" placeholder="Quick vibe note" />
+        <button type="submit" class="btn btn--primary" style="width:100%;">Launch Room</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bd" id="reportModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3>Block &amp; Report</h3><button type="button" class="vc-x" data-close="reportModal">×</button></div>
+      <div id="reasons">
+        <button type="button" class="reason-btn is-selected" data-r="Rude or mean behavior"><span>Rude or mean behavior</span><span>→</span></button>
+        <button type="button" class="reason-btn" data-r="Spam or weird links"><span>Spam or weird links</span><span>→</span></button>
+        <button type="button" class="reason-btn" data-r="Inappropriate video or chat"><span>Inappropriate video or chat</span><span>→</span></button>
+        <button type="button" class="reason-btn" data-r="Safety concern"><span>Safety concern</span><span>→</span></button>
+      </div>
+      <button type="button" class="btn btn--primary" id="submitReport" style="width:100%;margin-top:6px;">Block &amp; leave</button>
+    </div>
+  </div>
+
+  <div class="modal-bd" id="policyModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="polTitle">House Rules</h3><button type="button" class="vc-x" data-close="policyModal">×</button></div>
+      <p id="polBody" style="margin:0;font-size:14.5px;color:var(--muted);line-height:1.65;"></p>
+    </div>
+  </div>
+
+  <div class="invite-bar" id="inviteBar">
+    <span id="inviteBarText">A friend invited you!</span>
+    <button type="button" class="btn btn--secondary btn--sm" id="inviteBarGo" style="min-height:30px;padding:4px 12px;">Jump in</button>
+    <button type="button" id="inviteBarX" style="border:0;background:none;color:#FFF;font-size:18px;cursor:pointer;">×</button>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const $ = (s, c = document) => c.querySelector(s);
+      const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+      /* ---------------- Toast & Modals ---------------- */
+      function toast(msg) {
+        const box = $('#toasts');
+        while (box.children.length >= 2) box.firstElementChild.remove();
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<span class="live-dot"></span><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2500);
+      }
+      function openM(id) { const m = $('#' + id); m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false'); }
+      function closeM(id) {
+        const m = $('#' + id);
+        m.classList.remove('is-open');
+        m.setAttribute('aria-hidden', 'true');
+        if (id === 'inviteModal' && typeof stopScanner === 'function') stopScanner();
+      }
+      $$('[data-close]').forEach(b => b.addEventListener('click', () => closeM(b.dataset.close)));
+      $$('.modal-bd').forEach(b => b.addEventListener('click', e => { if (e.target === b) closeM(b.id); }));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if ($('.modal-bd.is-open')) $$('.modal-bd.is-open').forEach(m => closeM(m.id));
+          else if ($('#vcOverlay').classList.contains('is-open')) closeVC();
+        }
+        if (e.key === 'ArrowRight' && $('#vcOverlay').classList.contains('is-open') && document.activeElement.tagName !== 'INPUT') {
+          openVC(true);
+        }
+      });
+
+      /* ---------------- Omegle-style Interests ---------------- */
+      let interests = ['music', 'late night'];
+      function renderInterests() {
+        const box = $('#interestChips');
+        box.innerHTML = '';
+        interests.forEach((tag, i) => {
+          const s = document.createElement('span');
+          s.className = 'itag';
+          s.innerHTML = `${tag} <button type="button" aria-label="Remove ${tag}">×</button>`;
+          s.querySelector('button').addEventListener('click', () => {
+            interests.splice(i, 1);
+            renderInterests();
+          });
+          box.appendChild(s);
+        });
+      }
+      function addInterest(val) {
+        const clean = val.trim().toLowerCase().slice(0, 20);
+        if (!clean || interests.includes(clean) || interests.length >= 6) return;
+        interests.push(clean);
+        renderInterests();
+      }
+      $('#interestInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          addInterest(e.target.value.replace(',', ''));
+          e.target.value = '';
+        }
+      });
+      $$('[data-add-int]').forEach(b => b.addEventListener('click', () => {
+        addInterest(b.dataset.addInt);
+        toast(`Added "${b.dataset.addInt}"`);
+      }));
+      renderInterests();
+      function interestText() {
+        return interests.length ? interests.slice(0, 2).join(' & ') : 'Anyone online';
+      }
+
+      /* ---------------- Interactive Stacked Card Deck ---------------- */
+      const deckData = [
+        { img: 'assets/bump-video.jpg', tag: 'VIDEO LIVE', cls: '', title: 'Ananya, 22', sub: 'Bengaluru · Taking a design break', go: () => openVC(false) },
+        { img: 'assets/room-music-1.jpg', tag: 'MUSIC ROOM', cls: 'deck-sticker--alt', title: 'Golden Hour Vinyl', sub: '34 vibing · Queue open', go: () => jumpRoom('music') },
+        { img: 'assets/room-chill-1.jpg', tag: 'CHILL SOFA', cls: '', title: 'Sunday Hangout', sub: '27 chatting · Come say hi', go: () => jumpRoom('chill') },
+        { img: 'assets/room-study-2.jpg', tag: 'STUDY DESK', cls: 'deck-sticker--cyan', title: 'Quiet 25/5 Sprint', sub: '18 focusing · Mic muted', go: () => jumpRoom('study') },
+        { img: 'assets/bump-coffee.jpg', tag: 'COFFEE CHAT', cls: 'deck-sticker--alt', title: 'Kenji, 24', sub: 'Tokyo · Matcha & indie rock', go: () => openVC(false) },
+        { img: 'assets/room-chill-2.jpg', tag: 'ROOFTOP', cls: 'deck-sticker--cyan', title: 'Lantern Talk', sub: '22 online · Warm evening chat', go: () => jumpRoom('chill') }
+      ];
+      let deckTop = 0;
+      const deckStage = $('#deckStage');
+      const deckEls = deckData.map((d) => {
+        const el = document.createElement('div');
+        el.className = 'deck-card';
+        el.innerHTML = `<img src="${d.img}" alt="${d.title}" draggable="false"/>
+          <span class="deck-sticker ${d.cls}">${d.tag}</span>
+          <div class="deck-info"><h3>${d.title}</h3><p>${d.sub}</p></div>`;
+        el.addEventListener('click', () => { if (!draggingDeck) d.go(); });
+        deckStage.appendChild(el);
+        return el;
+      });
+      function layoutDeck() {
+        const n = deckEls.length;
+        deckEls.forEach((el, i) => {
+          const off = (i - deckTop + n) % n;
+          if (off === 0) {
+            el.style.transform = 'translate3d(0,0,0) rotate(-1.5deg) scale(1)';
+            el.style.opacity = '1'; el.style.zIndex = '6'; el.style.pointerEvents = 'auto';
+          } else if (off === 1) {
+            el.style.transform = 'translate3d(20px,10px,0) rotate(4deg) scale(0.95)';
+            el.style.opacity = '0.9'; el.style.zIndex = '5'; el.style.pointerEvents = 'none';
+          } else if (off === 2) {
+            el.style.transform = 'translate3d(-18px,18px,0) rotate(-5deg) scale(0.90)';
+            el.style.opacity = '0.72'; el.style.zIndex = '4'; el.style.pointerEvents = 'none';
+          } else {
+            el.style.transform = 'translate3d(0,26px,0) scale(0.84)';
+            el.style.opacity = '0'; el.style.zIndex = '1'; el.style.pointerEvents = 'none';
+          }
+        });
+      }
+      function nextDeck() {
+        const cur = deckEls[deckTop];
+        cur.style.transform = 'translate3d(140px,-20px,0) rotate(14deg) scale(0.92)';
+        cur.style.opacity = '0';
+        deckTop = (deckTop + 1) % deckEls.length;
+        setTimeout(layoutDeck, 90);
+      }
+      let draggingDeck = false, dx0 = 0;
+      deckStage.addEventListener('pointerdown', e => { dx0 = e.clientX; draggingDeck = false; });
+      deckStage.addEventListener('pointermove', e => { if (dx0 && Math.abs(e.clientX - dx0) > 10) draggingDeck = true; });
+      deckStage.addEventListener('pointerup', e => {
+        if (dx0 && Math.abs(e.clientX - dx0) > 55) nextDeck();
+        dx0 = 0; setTimeout(() => { draggingDeck = false; }, 40);
+      });
+      layoutDeck();
+      $('#deckSkipBtn').addEventListener('click', nextDeck);
+      $('#deckJoinBtn').addEventListener('click', () => deckData[deckTop].go());
+      $('#deckInviteBtn').addEventListener('click', () => openInvite('room'));
+
+      /* ---------------- Marquee ---------------- */
+      const mqWords = ['Full-screen video', 'One-tap skip', 'Study 25/5', 'Spinning vinyl', 'Send a matcha', 'Invite your friends', 'Late-night chill', '2-tap block', 'Zero pressure', 'Good vibes only'];
+      $('#marqueeTrack').innerHTML = [...mqWords, ...mqWords, ...mqWords].map(w => `<span class="marquee-item"><span>${w}</span><span style="opacity:0.65;">✦</span></span>`).join('');
+
+      /* ---------------- Rooms Workbench ---------------- */
+      const roomData = {
+        study: { img: 'assets/room-study-1.jpg', chip: 'Study · Mic muted', count: '18 vibing', title: 'Sunlit 25/5 Focus Desk', meta: 'Hosted by Maya · Quiet timer, chat check-ins on breaks' },
+        music: { img: 'assets/room-music-2.jpg', chip: 'Music · Queue open', count: '34 vibing', title: 'Walnut Vinyl Lounge', meta: 'Hosted by Daniel · Upvote tracks & chill' },
+        chill: { img: 'assets/room-chill-1.jpg', chip: 'Chill · Open chat', count: '27 vibing', title: 'Sunday Sofa Hangout', meta: 'Hosted by Dev · Stories, memes & quick hellos' }
+      };
+      const dirRooms = [
+        { type: 'study', name: 'Quiet Library Sprint', count: 14, img: 'assets/room-study-2.jpg', host: 'Meera' },
+        { type: 'music', name: 'Sunset Headphones', count: 29, img: 'assets/room-music-1.jpg', host: 'Daniel' },
+        { type: 'chill', name: 'Rooftop Lantern Talk', count: 22, img: 'assets/room-chill-2.jpg', host: 'Sana' }
+      ];
+      function renderDir() {
+        $('#dirRow').innerHTML = '';
+        dirRooms.forEach(r => {
+          const d = document.createElement('button');
+          d.type = 'button'; d.className = 'dir-mini'; d.style.textAlign = 'left';
+          d.innerHTML = `<img src="${r.img}" alt="${r.name}"/><div><h4>${r.name}</h4><span>${r.type.toUpperCase()} · ${r.count} live · ${r.host}</span></div>`;
+          d.addEventListener('click', () => { setRoom(r.type, r.name, r.img); toast(`Joined ${r.name}`); $('#roomStage').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+          $('#dirRow').appendChild(d);
+        });
+      }
+      renderDir();
+      function setRoom(v, customTitle, customImg) {
+        $('#roomStage').dataset.vibe = v;
+        $$('.rtab').forEach(b => b.classList.toggle('is-active', b.dataset.vibeTab === v));
+        $$('.vibe-pane').forEach(p => p.classList.toggle('is-active', p.dataset.pane === v));
+        const info = roomData[v];
+        $('#roomImg').src = customImg || info.img;
+        $('#roomChip').textContent = info.chip;
+        $('#roomCount').textContent = info.count;
+        $('#roomTitle').textContent = customTitle || info.title;
+        $('#roomMeta').textContent = info.meta;
+        refreshInlineInvite();
+      }
+      function jumpRoom(v) { setRoom(v); $('#rooms').scrollIntoView({ behavior: 'smooth' }); }
+      $$('.rtab').forEach(b => b.addEventListener('click', () => setRoom(b.dataset.vibeTab)));
+
+      // Pomodoro
+      let pTot = 1500, pLeft = 1500, pOn = false, pIv = null;
+      const pCirc = 2 * Math.PI * 46;
+      function drawPomo() {
+        $('#pomoTime').textContent = `${String(Math.floor(pLeft/60)).padStart(2,'0')}:${String(pLeft%60).padStart(2,'0')}`;
+        $('#pomoArc').style.strokeDashoffset = ((1 - pLeft / pTot) * pCirc).toFixed(2);
+      }
+      $('#pomoToggle').addEventListener('click', () => {
+        pOn = !pOn; $('#pomoToggle').textContent = pOn ? 'Pause' : 'Start';
+        if (pOn) pIv = setInterval(() => { if (pLeft > 0) { pLeft--; drawPomo(); } else { clearInterval(pIv); pOn = false; $('#pomoToggle').textContent = 'Start'; toast('Sprint done! Take a 5m break.'); } }, 1000);
+        else clearInterval(pIv);
+      });
+      $('#pomoBreak').addEventListener('click', () => { clearInterval(pIv); pOn = false; pTot = pLeft = 300; $('#pomoLabel').textContent = 'Short Break'; $('#pomoToggle').textContent = 'Start'; drawPomo(); });
+      $('#pomoReset').addEventListener('click', () => { clearInterval(pIv); pOn = false; pTot = pLeft = 1500; $('#pomoLabel').textContent = 'Focus Sprint'; $('#pomoToggle').textContent = 'Start'; drawPomo(); });
+      drawPomo();
+
+      // Music queue
+      let vPlay = true;
+      const queue = [
+        { t: 'Amber Window (Vinyl)', a: 'Nora & Tape Club', v: 14, cur: true },
+        { t: 'Rain on Eucalyptus', a: 'Kento Beats', v: 9, cur: false },
+        { t: 'Midnight Matcha', a: 'Sunday Analog', v: 6, cur: false }
+      ];
+      function renderQ() {
+        const box = $('#musicQueue'); box.innerHTML = '';
+        queue.forEach(item => {
+          const row = document.createElement('div');
+          row.className = `queue-item ${item.cur ? 'is-current' : ''}`;
+          row.innerHTML = `<div style="min-width:0;"><strong>${item.t}</strong><div style="font-size:12px;color:var(--muted);">${item.a}</div></div><button type="button" class="vote-pill">▲ ${item.v}</button>`;
+          row.firstElementChild.addEventListener('click', () => {
+            queue.forEach(x => x.cur = false); item.cur = true;
+            $('#nowTitle').textContent = item.t; $('#nowArtist').textContent = item.a;
+            vPlay = true; $('#vinylDisc').classList.add('is-playing'); $('#vinylBtn').textContent = 'Pause'; renderQ();
+          });
+          row.querySelector('.vote-pill').addEventListener('click', e => {
+            e.stopPropagation(); item.v++; queue.sort((a,b) => (b.cur-a.cur)||(b.v-a.v)); renderQ();
+          });
+          box.appendChild(row);
+        });
+      }
+      renderQ();
+      $('#vinylBtn').addEventListener('click', () => { vPlay = !vPlay; $('#vinylDisc').classList.toggle('is-playing', vPlay); $('#vinylBtn').textContent = vPlay ? 'Pause' : 'Play'; });
+      $('#addTrackForm').addEventListener('submit', e => {
+        e.preventDefault(); const v = $('#trackInput').value.trim(); if (!v) return;
+        queue.push({ t: v, a: 'You', v: 1, cur: false }); $('#trackInput').value = ''; renderQ(); toast(`Queued "${v}"`);
+      });
+
+      // Chill chat
+      function addChill(who, msg) {
+        const d = document.createElement('div'); d.className = 'cmsg'; d.innerHTML = `<strong>${who}:</strong> ${msg}`;
+        const f = $('#chillFeed'); f.appendChild(d); f.scrollTop = f.scrollHeight;
+      }
+      $('#chillForm').addEventListener('submit', e => {
+        e.preventDefault(); const v = $('#chillInput').value.trim(); if (!v) return;
+        addChill('You', v); $('#chillInput').value = '';
+        setTimeout(() => addChill('Sana', 'Haha love that! Glad you dropped in.'), 700);
+      });
+      $$('.quick-msg').forEach(b => b.addEventListener('click', () => addChill('You', b.dataset.msg)));
+      $('#hostMute').addEventListener('click', e => { e.currentTarget.classList.toggle('is-on'); toast('Updated mic setting'); });
+      $('#hostLock').addEventListener('click', e => { e.currentTarget.classList.toggle('is-on'); toast('Updated room lock'); });
+      $('#createRoomBtn').addEventListener('click', () => openM('createModal'));
+      $('#createForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('#newName').value.trim(); const type = $('#newType').value;
+        const map = { study: 'assets/room-study-2.jpg', music: 'assets/room-music-1.jpg', chill: 'assets/room-chill-2.jpg' };
+        dirRooms.unshift({ type, name, count: 1, img: map[type], host: 'You' }); if (dirRooms.length > 3) dirRooms.pop();
+        renderDir(); setRoom(type, name, map[type]); closeM('createModal'); $('#newName').value = ''; toast(`Created "${name}"`);
+      });
+
+      /* ---------------- Canvas Particles Helper ---------------- */
+      function makeBurster(canvas) {
+        const ctx = canvas.getContext('2d'); let ps = [], raf = 0, last = performance.now();
+        function size() {
+          const r = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.max(1, r.width * dpr); canvas.height = Math.max(1, r.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function step(now) {
+          const dt = Math.min(0.04, (now - last) / 1000); last = now;
+          const r = canvas.parentElement.getBoundingClientRect();
+          ctx.clearRect(0, 0, r.width, r.height);
+          ps = ps.filter(p => p.a > 0.02);
+          ps.forEach(p => {
+            p.vy += 280 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= 0.78 * dt;
+            ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          raf = ps.length ? requestAnimationFrame(step) : 0;
+        }
+        return (color, n = 28) => {
+          size();
+          const r = canvas.parentElement.getBoundingClientRect();
+          for (let i = 0; i < n; i++) {
+            const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+            const spd = 140 + Math.random() * 240;
+            ps.push({ x: r.width * 0.5, y: r.height * 0.72, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, r: 4+Math.random()*5, c: i%3===0?'#FFFFFF':(i%4===0?'#FFC93C':color), a: 1 });
+          }
+          if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+        };
+      }
+      const burstGift = makeBurster($('#giftCanvas'));
+      const burstVC = makeBurster($('#vcCanvas'));
+
+      $$('.g-btn').forEach(b => b.addEventListener('click', () => {
+        const g = b.dataset.gift, col = b.dataset.color;
+        burstGift(col, 32);
+        const f = $('#giftFeed');
+        const el = document.createElement('div'); el.className = 'g-pill';
+        el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${col};"></span><span><strong>You</strong> tossed a ${g}</span>`;
+        f.appendChild(el); while (f.children.length > 3) f.firstElementChild.remove();
+        toast(`Tossed a free ${g}!`);
+      }));
+
+      /* ---------------- Full-screen Omegle VC ---------------- */
+      const profiles = [
+        { name: 'Ananya, 22', meta: 'Bengaluru · design & lo-fi', img: 'assets/bump-video.jpg', hi: 'Hey! Taking a quick break from sketches — how’s your day?', rep: ['Ooh nice! Ever try the vinyl lounge here?', 'Love meeting random chill people here haha'] },
+        { name: 'Kenji, 24', meta: 'Tokyo · iced matcha & indie', img: 'assets/bump-coffee.jpg', hi: 'Yo! Just grabbed coffee. Got a good song rec?', rep: ['Instant respect! Drop it in the music queue.', 'Nice chatting, sending a Spark!'] },
+        { name: 'Meera, 21', meta: 'Pune · exam sprints & books', img: 'assets/room-study-2.jpg', hi: 'Hi! Doing a quick chat before my next 25m timer.', rep: ['You’ve got this! Let’s both finish one thing.', 'See you in the Study room later!'] },
+        { name: 'Daniel, 25', meta: 'Lisbon · records & travel', img: 'assets/room-music-1.jpg', hi: 'Hey from golden hour! Spinning some warm jazz right now.', rep: ['Hit that Next button or stay and vibe!', 'Adding you to reconnect anytime.'] }
+      ];
+      let vcIdx = -1, vcSec = 0, vcIv = null, vcStream = null, vcRepIdx = 0;
+
+      function appendVcMsg(txt, me = false) {
+        const d = document.createElement('div'); d.className = `vbub ${me ? 'vbub--me' : ''}`; d.textContent = txt;
+        const m = $('#vcMsgs'); m.appendChild(d); m.scrollTop = m.scrollHeight;
+      }
+      function stopCam() {
+        if (vcStream) { vcStream.getTracks().forEach(t => t.stop()); vcStream = null; }
+        $('#vcLocal').srcObject = null; $('#vcPip').classList.remove('has-cam'); $('#vcPipLbl').textContent = 'Cam off'; $('#vcCam').classList.remove('is-active');
+      }
+      async function toggleCam() {
+        if (vcStream) { stopCam(); return; }
+        if (!navigator.mediaDevices?.getUserMedia) { toast('Camera preview unavailable here'); return; }
+        try {
+          vcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          $('#vcLocal').srcObject = vcStream; $('#vcPip').classList.add('has-cam'); $('#vcPipLbl').textContent = 'You · Live'; $('#vcCam').classList.add('is-active');
+        } catch { toast('Allow camera access to show your selfie'); }
+      }
+      function openVC(isSkip = false) {
+        $('#vcSkips').textContent = '∞ Free skips';
+        $('#vcVibe').textContent = interestText();
+        const ov = $('#vcOverlay');
+        ov.classList.add('is-open', 'is-matching'); ov.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        $('#vcMatchTitle').textContent = isSkip ? 'Next person coming up…' : 'Finding someone cool…';
+        $('#vcMatchSub').textContent = interests.length ? `Looking for ${interestText()}…` : 'One second, matching anyone online…';
+        clearInterval(vcIv);
+        setTimeout(() => {
+          vcIdx = (vcIdx + 1) % profiles.length; vcRepIdx = 0;
+          const p = profiles[vcIdx];
+          $('#vcImg').src = p.img; $('#vcName').textContent = p.name; $('#vcMeta').textContent = p.meta;
+          $('#vcMsgs').innerHTML = '';
+          if (interests.length) {
+            appendVcMsg(`You both like ${interestText()}. Say hi!`, false);
+          }
+          appendVcMsg(p.hi, false);
+          vcSec = 0; $('#vcTimer').textContent = '00:00';
+          vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+          ov.classList.remove('is-matching');
+        }, isSkip ? 480 : 720);
+      }
+      function closeVC() {
+        clearInterval(vcIv); stopCam();
+        $('#vcOverlay').classList.remove('is-open', 'is-matching'); $('#vcOverlay').setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      $('#heroVideoBtn').addEventListener('click', () => openVC(false));
+      $('#navVideoBtn').addEventListener('click', () => openVC(false));
+      $('#moodVideo').addEventListener('click', () => openVC(false));
+      $('#heroChatBtn').addEventListener('click', () => { openVC(false); $('#vcChat').classList.remove('is-hidden'); $('#vcInput').focus(); });
+      $('#moodStudy').addEventListener('click', () => jumpRoom('study'));
+      $('#moodMusic').addEventListener('click', () => jumpRoom('music'));
+      $('#vcClose').addEventListener('click', closeVC);
+      $('#vcNext').addEventListener('click', () => openVC(true));
+      $('#vcCam').addEventListener('click', toggleCam);
+      $('#vcMic').addEventListener('click', e => { e.currentTarget.classList.toggle('is-off'); toast('Toggled mic'); });
+      $('#vcChatBtn').addEventListener('click', e => { $('#vcChat').classList.toggle('is-hidden'); e.currentTarget.classList.toggle('is-active'); });
+      $('#vcGift').addEventListener('click', () => { burstVC('#FF4D6D', 38); appendVcMsg('Sent a free Spark!', true); });
+      $('#vcInv').addEventListener('click', () => openInvite('video'));
+      $('#vcRep').addEventListener('click', () => openM('reportModal'));
+      function sendVc(txt) {
+        appendVcMsg(txt, true);
+        const p = profiles[Math.max(0, vcIdx)];
+        setTimeout(() => { appendVcMsg(p.rep[vcRepIdx % p.rep.length], false); vcRepIdx++; }, 560);
+      }
+      $$('.vc-ice').forEach(b => b.addEventListener('click', () => sendVc(b.dataset.ice)));
+      $('#vcForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#vcInput').value.trim(); if (!v) return; $('#vcInput').value = ''; sendVc(v); });
+
+      /* ---------------- Friends, QR Codes, Scanner & Invite Links ---------------- */
+      let invTarget = 'room';
+      let invCode = loadOrMakeCode();
+      let friends = loadFriends();
+      let scanStream = null, scanTimer = null;
+
+      function newCode() {
+        const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        return 'ZING-' + Array.from({ length: 4 }, () => ch[Math.floor(Math.random()*ch.length)]).join('');
+      }
+      function loadOrMakeCode() {
+        try {
+          const s = localStorage.getItem('zing_my_code');
+          if (s && s.startsWith('ZING-')) return s;
+          const c = newCode(); localStorage.setItem('zing_my_code', c); return c;
+        } catch { return newCode(); }
+      }
+      function loadFriends() {
+        try {
+          const raw = localStorage.getItem('zing_friends');
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return [{ name: 'Maya', code: 'ZING-MAYA' }, { name: 'Rohan', code: 'ZING-ROHN' }];
+      }
+      function saveFriends() {
+        try { localStorage.setItem('zing_friends', JSON.stringify(friends)); } catch {}
+        renderFriends();
+      }
+      function addFriendEntry(name, code = newCode()) {
+        const clean = name.trim();
+        if (!clean) return;
+        const finalCode = code.toUpperCase().startsWith('ZING-') ? code.toUpperCase() : newCode();
+        if (friends.some(f => f.name.toLowerCase() === clean.toLowerCase() && f.code === finalCode)) {
+          toast(`${clean} is already in your friends!`); return;
+        }
+        friends.unshift({ name: clean, code: finalCode });
+        saveFriends();
+        toast(`Added ${clean} to friends!`);
+      }
+      function renderFriends() {
+        $('#friendCount').textContent = String(friends.length);
+        const box = $('#friendsList');
+        if (!friends.length) {
+          box.innerHTML = `<div style="text-align:center;padding:18px;font-size:13px;color:var(--muted);">No friends yet — scan a QR or paste a code!</div>`;
+          return;
+        }
+        box.innerHTML = '';
+        friends.forEach((f, idx) => {
+          const row = document.createElement('div');
+          row.className = 'friend-row';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="friend-av">${f.name.slice(0,2).toUpperCase()}</span>
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-display);font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${f.code}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="btn btn--primary btn--sm" style="min-height:32px;padding:4px 10px;font-size:12px;">Call</button>
+              <button type="button" class="chip" style="padding:4px 9px;" aria-label="Remove">×</button>
+            </div>
+          `;
+          row.querySelector('.btn').addEventListener('click', () => {
+            closeM('inviteModal'); stopScanner();
+            openVC(false);
+            toast(`Ringing ${f.name}…`);
+          });
+          row.querySelector('.chip').addEventListener('click', () => {
+            friends.splice(idx, 1); saveFriends();
+          });
+          box.appendChild(row);
+        });
+      }
+      renderFriends();
+
+      function renderQR(el, text, size = 180) {
+        if (!el) return;
+        if (typeof qrcode === 'function') {
+          try {
+            const qr = qrcode(0, 'M');
+            qr.addData(text);
+            qr.make();
+            el.innerHTML = qr.createSvgTag({ cellSize: Math.max(2, Math.floor(size / 30)), margin: 1, scalable: true });
+            return;
+          } catch {}
+        }
+        el.innerHTML = `<div style="font-size:11px;font-weight:700;text-align:center;color:#171326;padding:6px;">${invCode}</div>`;
+      }
+
+      function makeUrl(t = invTarget) {
+        const u = new URLSearchParams({ invite: invCode });
+        const from = ($('#invName').value || '').trim(); if (from) u.set('from', from);
+        if (t === 'video') u.set('mode', 'video');
+        else { u.set('room', $('#roomStage').dataset.vibe || 'study'); u.set('title', $('#roomTitle').textContent.trim()); }
+        return `${location.origin}${location.pathname}?${u.toString()}`;
+      }
+      function refreshInlineInvite() {
+        const url = makeUrl('room');
+        $('#inlineCodeBadge').textContent = invCode;
+        renderQR($('#inlineQr'), url, 112);
+      }
+      function refreshInvModal() {
+        const url = makeUrl(invTarget);
+        const from = ($('#invName').value || '').trim();
+        const txt = `${from ? from + ' invited you' : 'Come hang out with me'} on Zing (${invCode})!`;
+        $('#invUrl').value = url;
+        $('#invCode').textContent = invCode;
+        renderQR($('#modalQr'), url, 200);
+        $('#shWa').href = `https://wa.me/?text=${encodeURIComponent(txt + ' ' + url)}`;
+        $('#shTg').href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}`;
+        $('#shX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(url)}`;
+        refreshInlineInvite();
+      }
+      function setHubTab(tab) {
+        $$('.hub-tab').forEach(b => b.classList.toggle('is-active', b.dataset.hub === tab));
+        $$('.hub-pane').forEach(p => p.classList.toggle('is-active', p.dataset.hubPane === tab));
+        if (tab !== 'scan') stopScanner();
+      }
+      function openInvite(t = 'room', tab = 'share') {
+        invTarget = t;
+        $$('#invToggle button').forEach(b => {
+          b.className = b.dataset.t === t ? 'btn btn--primary btn--sm' : 'btn btn--ghost btn--sm';
+        });
+        setHubTab(tab);
+        refreshInvModal();
+        openM('inviteModal');
+      }
+
+      /* Camera QR Scanner (BarcodeDetector + photo upload fallback) */
+      function stopScanner() {
+        clearInterval(scanTimer); scanTimer = null;
+        if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+        const v = $('#scanVideo'); if (v) v.srcObject = null;
+        $('#scannerBox')?.classList.remove('is-scanning');
+        const btn = $('#startScanBtn'); if (btn) btn.textContent = 'Start Camera Scanner';
+      }
+      function handleScannedPayload(raw) {
+        const txt = (raw || '').trim();
+        if (!txt) return false;
+        stopScanner();
+        if (txt.includes('invite=')) {
+          try {
+            const parsed = new URL(txt.startsWith('http') ? txt : `${location.origin}${location.pathname}?${txt.replace(/^\?/, '')}`);
+            const from = parsed.searchParams.get('from') || 'Friend';
+            const code = parsed.searchParams.get('invite') || newCode();
+            addFriendEntry(from, code);
+            closeM('inviteModal');
+            showInviteBanner(parsed.searchParams);
+            return true;
+          } catch {}
+        }
+        const match = txt.toUpperCase().match(/ZING-[A-Z0-9]{4}/);
+        if (match) {
+          addFriendEntry(`Friend (${match[0].slice(5)})`, match[0]);
+          setHubTab('friends');
+          return true;
+        }
+        addFriendEntry(txt.slice(0, 24), newCode());
+        setHubTab('friends');
+        return true;
+      }
+      async function startScanner() {
+        if (scanStream) { stopScanner(); return; }
+        if (!navigator.mediaDevices?.getUserMedia) {
+          toast('Camera unavailable — upload a QR photo or enter code below');
+          return;
+        }
+        try {
+          scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          const video = $('#scanVideo');
+          video.srcObject = scanStream;
+          $('#scannerBox').classList.add('is-scanning');
+          $('#startScanBtn').textContent = 'Stop Scanner';
+          if ('BarcodeDetector' in window) {
+            const det = new BarcodeDetector({ formats: ['qr_code'] });
+            scanTimer = setInterval(async () => {
+              try {
+                const codes = await det.detect(video);
+                if (codes.length && codes[0].rawValue) {
+                  handleScannedPayload(codes[0].rawValue);
+                }
+              } catch {}
+            }, 350);
+          } else {
+            toast('Camera ready! On Safari/iPhone, use your Phone Camera app or Upload QR.');
+          }
+        } catch {
+          toast('Allow camera permission or paste a code below');
+        }
+      }
+      $('#startScanBtn').addEventListener('click', startScanner);
+      $('#qrFileInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        if ('BarcodeDetector' in window) {
+          try {
+            const bmp = await createImageBitmap(file);
+            const det = new BarcodeDetector({ formats: ['qr_code'] });
+            const codes = await det.detect(bmp);
+            if (codes.length && codes[0].rawValue) { handleScannedPayload(codes[0].rawValue); return; }
+          } catch {}
+        }
+        toast('Could not detect QR in photo — try pasting the ZING code below!');
+        e.target.value = '';
+      });
+      $('#manualCodeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = $('#manualCodeInput').value.trim(); if (!v) return;
+        $('#manualCodeInput').value = '';
+        handleScannedPayload(v);
+      });
+      $('#inlineJoinForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = $('#inlineJoinInput').value.trim(); if (!v) return;
+        $('#inlineJoinInput').value = '';
+        handleScannedPayload(v);
+      });
+      $('#addFriendForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = $('#addFriendName').value.trim(); if (!v) return;
+        $('#addFriendName').value = '';
+        handleScannedPayload(v);
+      });
+      $('#vcAddFriend').addEventListener('click', () => {
+        const p = profiles[Math.max(0, vcIdx)];
+        addFriendEntry(p.name.split(',')[0], newCode());
+      });
+      $('#closeInviteModal').addEventListener('click', stopScanner);
+      $$('.hub-tab').forEach(b => b.addEventListener('click', () => setHubTab(b.dataset.hub)));
+
+      $('#navInviteBtn').addEventListener('click', () => openInvite('room', 'share'));
+      $('#heroInviteBtn').addEventListener('click', () => openInvite('video', 'share'));
+      $('#roomInviteBtn').addEventListener('click', () => openInvite('room', 'share'));
+      $('#inlineMoreBtn').addEventListener('click', () => openInvite('room', 'friends'));
+      $('#inlineScanBtn').addEventListener('click', () => openInvite('room', 'scan'));
+      $$('#invToggle button').forEach(b => b.addEventListener('click', () => {
+        invTarget = b.dataset.t;
+        $$('#invToggle button').forEach(x => { x.className = x === b ? 'btn btn--primary btn--sm' : 'btn btn--ghost btn--sm'; });
+        refreshInvModal();
+      }));
+      try { const savedName = localStorage.getItem('zing_nick'); if (savedName) $('#invName').value = savedName; } catch {}
+      $('#invName').addEventListener('input', () => {
+        try { localStorage.setItem('zing_nick', $('#invName').value.trim()); } catch {}
+        refreshInvModal();
+      });
+      $('#invRegen').addEventListener('click', () => {
+        invCode = newCode();
+        try { localStorage.setItem('zing_my_code', invCode); } catch {}
+        refreshInvModal(); toast(`New code: ${invCode}`);
+      });
+      function copyStr(str, btn) {
+        navigator.clipboard?.writeText(str).catch(() => {});
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        toast('Invite link copied — share it with friends!');
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }
+      $('#invCopy').addEventListener('click', () => copyStr($('#invUrl').value, $('#invCopy')));
+      $('#inlineCopyBtn').addEventListener('click', () => copyStr(makeUrl('room'), $('#inlineCopyBtn')));
+      $('#shNat').addEventListener('click', async () => {
+        const url = $('#invUrl').value;
+        if (navigator.share) { try { await navigator.share({ title: 'Join me on Zing', url }); } catch {} }
+        else copyStr(url, $('#shNat'));
+      });
+      function showInviteBanner(params) {
+        const code = params.get('invite'); if (!code) return;
+        const from = params.get('from') || 'A friend';
+        const mode = params.get('mode'); const room = params.get('room'); const title = params.get('title');
+        const bar = $('#inviteBar');
+        if (mode === 'video') {
+          $('#inviteBarText').textContent = `${from} invited you to Video Call (${code})`;
+          $('#inviteBarGo').onclick = () => { bar.classList.remove('is-open'); openVC(false); };
+        } else {
+          const v = ['study','music','chill'].includes(room) ? room : 'chill';
+          $('#inviteBarText').textContent = `${from} invited you to "${title || v + ' room'}" (${code})`;
+          $('#inviteBarGo').onclick = () => { bar.classList.remove('is-open'); setRoom(v, title || undefined); $('#roomStage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+        }
+        bar.classList.add('is-open');
+      }
+      $('#inviteBarX').addEventListener('click', () => $('#inviteBar').classList.remove('is-open'));
+      $('#invPrev').addEventListener('click', () => { const u = new URL(makeUrl(invTarget)); closeM('inviteModal'); stopScanner(); showInviteBanner(u.searchParams); });
+      $('#inlinePreviewBtn').addEventListener('click', () => { const u = new URL(makeUrl('room')); showInviteBanner(u.searchParams); });
+      refreshInlineInvite();
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('invite')) setTimeout(() => showInviteBanner(sp), 450);
+
+      /* ---------------- Report & Policies ---------------- */
+      $('#openSafetyBtn').addEventListener('click', () => openM('reportModal'));
+      $$('#reasons .reason-btn').forEach(b => b.addEventListener('click', () => {
+        $$('#reasons .reason-btn').forEach(x => x.classList.remove('is-selected')); b.classList.add('is-selected');
+      }));
+      $('#submitReport').addEventListener('click', () => { closeM('reportModal'); closeVC(); toast('Blocked & reported. Stay safe!'); });
+
+      const pol = {
+        rules: ['House Rules', 'Be kind, have fun, and respect everyone’s boundaries. Zero tolerance for harassment, scams, or creepy vibes. Skip or block anytime in two taps.'],
+        privacy: ['Privacy', 'Your camera only turns on when you tap it. Blocking and reporting stay private, and we keep things minimal.'],
+        terms: ['Terms', 'Keep it respectful and follow age rules. Hosts can mute or remove anyone breaking the vibe.']
+      };
+      $$('[data-policy]').forEach(b => b.addEventListener('click', () => {
+        const [t, body] = pol[b.dataset.policy]; $('#polTitle').textContent = t; $('#polBody').textContent = body; openM('policyModal');
+      }));
+    })();
+  </script>
+</body>
+</html>
