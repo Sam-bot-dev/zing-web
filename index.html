@@ -580,7 +580,8 @@
     .marquee-item { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 
     /* ==================== BENTO PLAYGROUND ==================== */
-    .section { padding: 34px 0 44px; }
+    .section { padding: 34px 0 44px; scroll-margin-top: 82px; }
+    [id] { scroll-margin-top: 82px; }
     .sec-head {
       display: flex;
       flex-wrap: wrap;
@@ -714,12 +715,17 @@
 
     .pomo-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       padding: 16px;
       border-radius: 22px;
       background: var(--card-2);
       border: 1px solid var(--line);
+    }
+    @media (max-width: 480px) {
+      .pomo-row { flex-direction: column; text-align: center; }
+      .pomo-row > div:last-child > div:last-child { justify-content: center; }
     }
     .pomo-ring { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
     .pomo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -1179,10 +1185,27 @@
       flex-direction: column; align-items: center; justify-content: center; text-align: center;
       padding: 20px;
     }
-    .vc-overlay.is-matching .vc-matching { display: flex; }
+    .vc-overlay.is-matching .vc-matching {
+      display: flex;
+      position: relative;
+      order: 2;
+      inset: auto;
+      flex: 1;
+      z-index: 9;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 18px;
+    }
+    .vc-waiting-qr { flex-shrink: 0; }
+    .vc-overlay.is-matching .vc-mid {
+      display: none !important;
+    }
+    .vc-overlay.has-remote .vc-matching {
+      display: none !important;
+    }
     .vc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
     .vc-top {
-      position: relative; z-index: 10; display: flex; flex-wrap: wrap;
+      position: relative; z-index: 10; order: 1; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 10px;
       padding: max(14px, env(safe-area-inset-top)) 18px 10px;
     }
@@ -1199,7 +1222,7 @@
     }
     .vc-x:hover { background: var(--primary); }
     .vc-mid {
-      position: relative; z-index: 8; flex: 1; display: flex;
+      position: relative; z-index: 8; order: 2; flex: 1; display: flex;
       align-items: flex-end; justify-content: space-between; gap: 16px;
       padding: 10px 18px 14px; min-height: 0;
     }
@@ -1254,7 +1277,7 @@
       flex: 1; min-width: 0; border-radius: var(--pill); border: 1px solid rgba(255,255,255,0.18);
       background: rgba(255,255,255,0.08); color: #FFF; padding: 9px 12px; font-size: 13px;
     }
-    .vc-dock-wrap { position: relative; z-index: 12; display: flex; justify-content: center; padding: 4px 14px max(16px, env(safe-area-inset-bottom)); }
+    .vc-dock-wrap { position: relative; z-index: 12; order: 3; display: flex; justify-content: center; padding: 4px 14px max(16px, env(safe-area-inset-bottom)); }
     .vc-dock {
       display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: var(--pill);
       background: rgba(12, 13, 24, 0.78); backdrop-filter: blur(20px);
@@ -1668,17 +1691,47 @@
     }
 
     @media (max-width: 780px) {
-      .vc-mid { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+      .vc-top { padding: max(10px, env(safe-area-inset-top)) 12px 8px; gap: 6px; }
+      .vc-pill { padding: 6px 10px; font-size: 11.5px; gap: 5px; }
+      .vc-x { width: 34px; height: 34px; }
+      #vcSkips { display: none !important; }
+      .vc-overlay[data-vc-mode="study"] #vcVibe,
+      .vc-overlay[data-vc-mode="music"] #vcVibe { display: none !important; }
+      #vcChatEscHint { display: none; }
+      .vc-study-bar { order: 3; width: 100%; justify-content: space-between; padding: 6px 8px 6px 12px; gap: 6px; }
+      .vc-study-time { font-size: 17px; min-width: 48px; }
+      .vc-music-bar { order: 3; width: 100%; justify-content: center; padding: 6px 8px; gap: 6px; }
+      .vc-mid { flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 6px 12px 8px; gap: 10px; }
       .vc-left { flex-direction: row; justify-content: space-between; align-items: flex-end; width: 100%; }
-      .vc-pip { width: 92px; order: 2; }
+      .vc-pip { width: 88px; order: 2; border-radius: 16px; }
       .vc-pip-ph { padding-bottom: 22px; }
       #vcCamHint { display: none; }
-      .vc-name { order: 1; max-width: calc(100% - 104px); }
-      .vc-chat { width: 100%; max-height: 34vh; }
+      .vc-name { order: 1; max-width: calc(100% - 100px); }
+      .vc-name h2 { font-size: 21px; }
+      .vc-name p { font-size: 12px; }
+      .vc-chat { width: 100%; max-height: 31vh; border-radius: 20px; }
       .vc-chat.is-hidden { display: none; }
-      .vc-dock { width: 100%; gap: 4px; padding: 6px; }
+      .vc-dock-wrap { padding: 4px 10px max(12px, env(safe-area-inset-bottom)); }
+      .vc-dock {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 24px;
+        gap: 6px;
+        padding: 7px 8px;
+      }
+      .vc-next {
+        min-height: 38px;
+        padding: 0 18px;
+        font-size: 13.5px;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
       .vc-ib { width: 38px; height: 38px; flex-shrink: 0; }
-      .vc-next { flex: 1; min-height: 38px; padding: 0 12px; font-size: 13.5px; justify-content: center; }
+      .vc-ib svg { width: 16px; height: 16px; }
+      .vc-waiting-qr { width: 160px; height: 160px; margin-top: 12px; }
+      .vc-matching h2 { font-size: 24px !important; }
+      .vc-people-drawer { top: 58px; right: 12px; left: 12px; width: auto; max-height: 55vh; }
     }
 
     /* ==================== FOOTER ==================== */
@@ -2096,7 +2149,7 @@
       .vc-music-bar { order: 3; width: 100%; justify-content: center; }
     }
 
-    @media (max-width: 780px) { .toasts { bottom: 78px; left: 16px; right: 16px; align-items: center; } }
+    @media (max-width: 780px) { .toasts { bottom: 112px; left: 16px; right: 16px; align-items: center; } }
     .toast {
       padding: 11px 16px; border-radius: var(--pill);
       background: var(--card-2); color: var(--ink);
@@ -2715,7 +2768,7 @@
 
       <aside class="vc-chat" id="vcChat">
         <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.12);font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;">
-          <span id="vcChatTitle">Live chat</span><span style="opacity:0.6;">Esc to exit</span>
+          <span id="vcChatTitle">Live chat</span><span id="vcChatEscHint" style="opacity:0.6;">Esc to exit</span>
         </div>
         <form class="vc-study-goal-row" id="vcGoalForm">
           <input id="vcGoalInput" type="text" placeholder="Your study goal (synced to buddy)…" maxlength="60" />
