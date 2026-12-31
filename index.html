@@ -1032,9 +1032,24 @@
       background: linear-gradient(180deg, rgba(9,10,18,0.6) 0%, transparent 28%, transparent 66%, rgba(9,10,18,0.82) 100%);
     }
     .vc-overlay.is-matching .vc-remote img { opacity: 0.14; filter: blur(18px); }
+    .vc-waiting-qr {
+      margin-top: 18px;
+      padding: 10px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 2.5px solid #171326;
+      box-shadow: 5px 5px 0 #171326;
+      width: 176px;
+      height: 176px;
+      display: none;
+      pointer-events: auto;
+    }
+    .vc-waiting-qr.is-shown { display: grid; place-items: center; }
+    .vc-waiting-qr svg { width: 100%; height: 100%; display: block; }
     .vc-matching {
       position: absolute; inset: 0; z-index: 4; display: none;
       flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 20px;
     }
     .vc-overlay.is-matching .vc-matching { display: flex; }
     .vc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
@@ -1733,9 +1748,11 @@
     </div>
     <canvas class="vc-canvas" id="vcCanvas"></canvas>
     <div class="vc-matching">
-      <div class="live-dot" style="width:18px;height:18px;margin-bottom:18px;"></div>
-      <h2 id="vcMatchTitle" style="font-family:var(--font-display);font-size:32px;margin:0 0 6px;">Finding someone cool…</h2>
-      <p id="vcMatchSub" style="margin:0;color:rgba(255,255,255,0.72);">One second, matching your vibe</p>
+      <div class="live-dot" style="width:18px;height:18px;margin-bottom:14px;"></div>
+      <h2 id="vcMatchTitle" style="font-family:var(--font-display);font-size:30px;margin:0 0 6px;">Finding someone cool…</h2>
+      <p id="vcMatchSub" style="margin:0;color:rgba(255,255,255,0.82);max-width:340px;">One second, matching your vibe</p>
+      <div class="vc-waiting-qr" id="vcWaitQr" aria-label="Scan this QR on your friend's phone"></div>
+      <span id="vcConnBadge" class="vc-pill" style="margin-top:12px;display:none;pointer-events:auto;">Connecting…</span>
     </div>
 
     <div class="vc-top">
@@ -2236,8 +2253,34 @@
       let peer = null, activeCall = null, dataConn = null, isRealCall = false;
       let localFacing = 'user', vcMicMuted = false, vcCamOff = false;
 
+      const ICE_SERVERS = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ];
+
       function codeToPeerId(code) {
         return 'zing-live-' + code.toUpperCase().replace(/[^A-Z0-9]/g, '').toLowerCase();
+      }
+      function setConnStatus(txt) {
+        const b = $('#vcConnBadge');
+        if (b) { b.textContent = txt; b.style.display = txt ? 'inline-flex' : 'none'; }
+        setHostStatus(txt || 'Waiting…', /live|ready|connected/i.test(txt || ''));
       }
       function setHostStatus(text, ready = false) {
         const t = $('#hostStatusText'), d = $('#hostStatusDot');
@@ -2263,14 +2306,18 @@
         activeCall = null; dataConn = null; peer = null; isRealCall = false;
         const rv = $('#vcRemoteVideo'); if (rv) rv.srcObject = null;
         $('#vcOverlay').classList.remove('has-remote');
-        setHostStatus('Waiting for friend to scan…', false);
+        $('#vcWaitQr')?.classList.remove('is-shown');
+        setConnStatus('');
       }
       async function requestMedia(withAudio = true, facing = localFacing) {
         if (!navigator.mediaDevices?.getUserMedia) {
           throw new Error('Camera unavailable (use HTTPS or localhost)');
         }
         try {
-          return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: withAudio });
+          return await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: withAudio ? { echoCancellation: true, noiseSuppression: true } : false
+          });
         } catch (err) {
           if (withAudio) return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
           throw err;
@@ -2279,7 +2326,10 @@
       function attachLocalStream(stream) {
         if (vcStream && vcStream !== stream) vcStream.getTracks().forEach(t => t.stop());
         vcStream = stream; vcCamOff = false; vcMicMuted = false;
-        $('#vcLocal').srcObject = stream;
+        const lv = $('#vcLocal');
+        lv.srcObject = stream;
+        lv.muted = true;
+        lv.play?.().catch(() => {});
         $('#vcPip').classList.add('has-cam');
         $('#vcPipLbl').textContent = 'You · Live';
         $('#vcCam').classList.add('is-active');
@@ -2328,20 +2378,59 @@
           }
         });
       }
+      function showRemoteStream(remoteStream) {
+        if (!remoteStream) return;
+        const rv = $('#vcRemoteVideo');
+        if (rv.srcObject !== remoteStream) rv.srcObject = remoteStream;
+        rv.setAttribute('playsinline', '');
+        rv.setAttribute('autoplay', '');
+        rv.muted = false;
+        const playAttempt = rv.play?.();
+        if (playAttempt && playAttempt.catch) {
+          playAttempt.catch(() => {
+            rv.muted = true;
+            rv.play?.().catch(() => {});
+            toast('Tap the screen once to turn on friend’s audio');
+            document.addEventListener('click', () => { rv.muted = false; }, { once: true });
+          });
+        }
+        $('#vcOverlay').classList.add('has-remote');
+        $('#vcOverlay').classList.remove('is-matching');
+        $('#vcWaitQr')?.classList.remove('is-shown');
+        $('#vcMeta').textContent = 'Connected live · HD Video';
+        setConnStatus('LIVE');
+        if (!vcIv) {
+          vcSec = 0; $('#vcTimer').textContent = '00:00';
+          vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+        }
+      }
       function bindMediaCall(call) {
         activeCall = call; isRealCall = true;
         call.on('stream', remoteStream => {
-          const rv = $('#vcRemoteVideo');
-          rv.srcObject = remoteStream;
-          rv.play?.().catch(() => {});
-          $('#vcOverlay').classList.add('has-remote');
-          $('#vcOverlay').classList.remove('is-matching');
-          $('#vcMeta').textContent = 'Connected live · HD Video';
-          if (!vcIv) {
-            vcSec = 0; $('#vcTimer').textContent = '00:00';
-            vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
-          }
-          toast('Live 2-device video connected!');
+          showRemoteStream(remoteStream);
+          toast('Live video connected!');
+        });
+        const pc = call.peerConnection;
+        if (pc) {
+          pc.addEventListener('track', ev => {
+            if (ev.streams && ev.streams[0]) showRemoteStream(ev.streams[0]);
+          });
+          pc.addEventListener('iceconnectionstatechange', () => {
+            const st = pc.iceConnectionState;
+            console.log('ICE state:', st);
+            if (st === 'checking') setConnStatus('Connecting cameras…');
+            if (st === 'connected' || st === 'completed') setConnStatus('LIVE');
+            if (st === 'failed') {
+              setConnStatus('Relay failed — tap Next or retry');
+              toast('Network blocked direct video — trying TURN relay…');
+              try { pc.restartIce?.(); } catch {}
+            }
+            if (st === 'disconnected') setConnStatus('Reconnecting…');
+          });
+        }
+        call.on('error', err => {
+          console.warn('Call error:', err);
+          setConnStatus('Call error — retry');
         });
         call.on('close', () => {
           if (isRealCall) { toast('Friend left the call'); closeVC(); }
@@ -2356,15 +2445,9 @@
         teardownPeer();
         isRealCall = true;
         const pid = codeToPeerId(invCode);
-        setHostStatus('Starting session…', false);
+        setConnStatus('Starting camera & room…');
 
-        try {
-          const s = await requestMedia(true);
-          attachLocalStream(s);
-        } catch {
-          toast('Allow camera & mic so your friend can see you');
-        }
-
+        // Open waiting screen with scannable QR right away
         const ov = $('#vcOverlay');
         if (!showModal) {
           closeM('inviteModal');
@@ -2372,36 +2455,41 @@
           ov.setAttribute('aria-hidden', 'false');
           document.body.style.overflow = 'hidden';
           $('#vcMatchTitle').textContent = `Room ${invCode} is LIVE`;
-          $('#vcMatchSub').textContent = 'Ask your friend to scan your QR or enter this code';
+          $('#vcMatchSub').textContent = 'Scan this QR with your phone camera to connect live!';
           $('#vcName').textContent = `Waiting (${invCode})`;
-          $('#vcMeta').textContent = 'Share your QR link to connect 2 devices';
+          $('#vcMeta').textContent = 'Scan QR on your friend’s phone';
           $('#vcVibe').textContent = invCode;
           $('#vcMsgs').innerHTML = '';
-          appendVcMsg(`Hosting live call! Share code ${invCode} or scan the QR.`, false);
+          appendVcMsg(`Hosting live call! Scan the QR or enter ${invCode}.`, false);
+          renderQR($('#vcWaitQr'), makeUrl('video'), 160);
+          $('#vcWaitQr').classList.add('is-shown');
         }
 
+        const mediaPromise = requestMedia(true)
+          .then(s => { attachLocalStream(s); return s; })
+          .catch(() => { toast('Allow camera & mic so your friend can see you'); return null; });
+
         peer = new Peer(pid, {
-          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
+          debug: 1,
+          config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
         });
         peer.on('open', () => {
-          setHostStatus(`LIVE · Waiting for ${invCode}`, true);
-          toast(`Live session ready (${invCode}) — scan QR on phone!`);
+          setConnStatus(`LIVE · Waiting for ${invCode}`);
+          toast(`Ready! Scan QR on your other device`);
         });
         peer.on('connection', conn => {
           bindDataConn(conn);
           conn.on('open', () => {
+            setConnStatus('Friend connected! Linking video…');
             conn.send({ type: 'hello', name: ($('#invName').value || 'Host').trim(), code: invCode });
           });
         });
-        peer.on('call', call => {
-          setHostStatus('Friend joining…', true);
-          if (vcStream) {
-            call.answer(vcStream);
-            bindMediaCall(call);
-          } else {
-            requestMedia(true).then(s => { attachLocalStream(s); call.answer(s); bindMediaCall(call); })
-              .catch(() => { call.answer(); bindMediaCall(call); });
-          }
+        peer.on('call', async call => {
+          setConnStatus('Answering video…');
+          const s = vcStream || await mediaPromise;
+          if (s) call.answer(s);
+          else call.answer();
+          bindMediaCall(call);
         });
         peer.on('error', err => {
           console.warn('Peer error:', err);
@@ -2409,9 +2497,9 @@
             invCode = newCode();
             try { localStorage.setItem('zing_my_code', invCode); } catch {}
             refreshInvModal();
-            setHostStatus('Code rotated — try again', false);
+            setConnStatus('Code in use — tap Host again');
           } else {
-            setHostStatus('Connection issue — retry', false);
+            setConnStatus(`Network error: ${err.type}`);
           }
         });
       }
@@ -2431,27 +2519,36 @@
         ov.classList.add('is-open', 'is-matching');
         ov.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        $('#vcWaitQr').classList.remove('is-shown');
         $('#vcMatchTitle').textContent = `Connecting to ${hostName}…`;
-        $('#vcMatchSub').textContent = `Joining ${cleanCode} via live WebRTC`;
+        $('#vcMatchSub').textContent = `Linking ${cleanCode} via live WebRTC + TURN relay`;
         $('#vcName').textContent = hostName;
         $('#vcMeta').textContent = `Joining ${cleanCode}…`;
         $('#vcVibe').textContent = cleanCode;
         $('#vcMsgs').innerHTML = '';
+        setConnStatus('Starting camera…');
 
         let local;
         try {
           local = await requestMedia(true);
           attachLocalStream(local);
         } catch {
-          toast('Camera/Mic denied! Allow access in browser settings and retry.');
+          toast('Camera/Mic denied! Allow access in browser settings.');
           closeVC();
           return;
         }
 
+        setConnStatus('Contacting host…');
         peer = new Peer(undefined, {
-          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
+          debug: 1,
+          config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
         });
-        peer.on('open', () => {
+
+        let attempts = 0;
+        function dialHost() {
+          if (!peer || peer.destroyed) return;
+          attempts += 1;
+          setConnStatus(attempts > 1 ? `Retrying host (${attempts}/4)…` : 'Calling host…');
           const conn = peer.connect(hostPid, { reliable: true });
           bindDataConn(conn);
           conn.on('open', () => {
@@ -2459,12 +2556,18 @@
           });
           const call = peer.call(hostPid, local);
           bindMediaCall(call);
-        });
+        }
+
+        peer.on('open', dialHost);
         peer.on('error', err => {
           console.warn('Join error:', err);
-          toast(`Could not find ${cleanCode} — make sure host has Zing open!`);
-          $('#vcMatchTitle').textContent = `${cleanCode} isn't hosting yet`;
-          $('#vcMatchSub').textContent = 'Ask your friend to tap "Start Hosting Live Video Call" first';
+          if (err.type === 'peer-unavailable' && attempts < 4) {
+            setTimeout(dialHost, 1400);
+          } else {
+            setConnStatus(`${cleanCode} not hosting yet`);
+            $('#vcMatchTitle').textContent = `${cleanCode} isn't live yet`;
+            $('#vcMatchSub').textContent = 'On the laptop, tap Add / QR → Start Hosting Live Video Call, then reopen this link.';
+          }
         });
       }
 
