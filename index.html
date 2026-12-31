@@ -998,24 +998,104 @@
       position: absolute;
       inset: 0;
       display: none;
-      gap: 6px;
-      padding: 6px;
+      gap: 10px;
+      padding: 66px 14px 88px;
       background: #090A12;
       grid-template-columns: 1fr;
+      grid-auto-rows: minmax(0, 1fr);
+      box-sizing: border-box;
     }
+    .vc-overlay[data-vc-mode="study"] .vc-video-grid { background: #0D1914; }
+    .vc-overlay[data-vc-mode="music"] .vc-video-grid { background: #1B110D; }
     .vc-overlay.has-remote .vc-video-grid { display: grid; }
     .vc-overlay.has-remote .vc-remote > img { display: none; }
+    .vc-video-grid[data-count="1"] { padding: 0; gap: 0; }
     .vc-video-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .vc-video-grid[data-count="3"],
     .vc-video-grid[data-count="4"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
     }
     .vc-video-grid[data-count="many"] {
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      grid-auto-rows: 1fr;
+      grid-auto-rows: minmax(0, 1fr);
+    }
+    /* Focus / Spotlight mode (click any tile or Switch button) */
+    .vc-video-grid.is-focus {
+      display: flex !important;
+      flex-direction: column;
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+    .vc-video-grid.is-focus .vc-tile {
+      display: none;
+      border-radius: 0;
+      border: 0;
+      flex: 1;
+    }
+    .vc-video-grid.is-focus .vc-tile.is-pinned {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .vc-thumb-strip {
+      position: absolute;
+      top: 66px;
+      left: 14px;
+      z-index: 9;
+      display: none;
+      gap: 8px;
+      max-width: calc(100vw - 28px);
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .vc-overlay.is-focus-mode .vc-thumb-strip.has-thumbs { display: flex; }
+    .vc-thumb {
+      position: relative;
+      width: 118px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.45);
+      background: #121424;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .vc-thumb:hover { transform: scale(1.05); border-color: var(--secondary); }
+    .vc-thumb.is-active { border-color: var(--primary); }
+    .vc-thumb span {
+      position: absolute; left: 6px; bottom: 5px;
+      font-size: 10.5px; font-weight: 700; color: #FFF;
+      padding: 2px 6px; border-radius: var(--pill);
+      background: rgba(0,0,0,0.68);
+    }
+    .vc-tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #121424;
+      border: 2px solid rgba(255,255,255,0.16);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .vc-tile:hover { border-color: rgba(255,255,255,0.5); }
+    .vc-tile.is-pinned { border-color: var(--secondary); }
+    .vc-video-grid[data-count="1"] .vc-tile { border-radius: 0; border: 0; }
+    .vc-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     @media (max-width: 720px) {
+      .vc-video-grid { padding: 64px 8px 82px; gap: 8px; }
       .vc-video-grid[data-count="2"] {
         grid-template-columns: 1fr;
         grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -1025,23 +1105,6 @@
       .vc-video-grid[data-count="many"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-    }
-    .vc-tile {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      border-radius: 14px;
-      background: #121424;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .vc-video-grid[data-count="1"] { padding: 0; gap: 0; }
-    .vc-video-grid[data-count="1"] .vc-tile { border-radius: 0; border: 0; }
-    .vc-tile video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
     }
     .vc-tile-label {
       position: absolute;
@@ -2560,6 +2623,7 @@
   <div class="vc-overlay" id="vcOverlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="vc-remote">
       <div class="vc-video-grid" id="vcVideoGrid" data-count="0"></div>
+      <div class="vc-thumb-strip" id="vcThumbStrip" aria-label="Switch active speaker"></div>
       <img id="vcImg" src="assets/bump-video.jpg" alt="Matched person" />
     </div>
     <canvas class="vc-canvas" id="vcCanvas"></canvas>
@@ -2572,8 +2636,9 @@
     </div>
 
     <div class="vc-top">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <span class="vc-pill tabular"><span class="live-dot" id="vcTopDot"></span> <span id="vcTopBrand">zing vc</span> · <span id="vcTimer">00:00</span></span>
+        <span class="vc-pill" id="vcRoleBadge" style="display:none;">GUEST</span>
         <span class="vc-pill" id="vcVibe">Random</span>
       </div>
 
@@ -2597,6 +2662,8 @@
       </div>
 
       <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="vc-pill" id="vcLayoutBtn" style="cursor:pointer;display:none;" title="Switch between Grid view and Focus view">Grid</button>
+        <button type="button" class="vc-pill" id="vcSwitchPeerBtn" style="cursor:pointer;display:none;" title="Switch spotlight person">Switch →</button>
         <span class="vc-pill" id="vcSkips">∞ Free skips</span>
         <button type="button" class="vc-pill" id="vcPeopleBtn" style="cursor:pointer;" title="Manage people in call">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -3150,11 +3217,71 @@
           if (sender) sender.replaceTrack(track).catch(() => {});
         });
       }
+      let vcLayoutMode = 'grid'; // 'grid' | 'focus'
+      let pinnedPeerId = null;
+
+      function updateRoleBadge() {
+        const rb = $('#vcRoleBadge');
+        if (!rb) return;
+        if (!isRealCall) { rb.style.display = 'none'; return; }
+        rb.style.display = 'inline-flex';
+        rb.textContent = isHostRole ? 'HOST' : 'GUEST';
+        rb.style.background = isHostRole ? 'rgba(255, 209, 59, 0.25)' : 'rgba(255,255,255,0.12)';
+        rb.style.borderColor = isHostRole ? '#FFD13B' : 'rgba(255,255,255,0.22)';
+        rb.style.color = isHostRole ? '#FFD13B' : '#FFFFFF';
+      }
+
+      function renderThumbStrip() {
+        const strip = $('#vcThumbStrip');
+        const ov = $('#vcOverlay');
+        if (!strip) return;
+        const pids = [...remotePeers.keys()];
+        if (vcLayoutMode !== 'focus' || pids.length < 2) {
+          strip.classList.remove('has-thumbs');
+          ov.classList.remove('is-focus-mode');
+          strip.innerHTML = '';
+          return;
+        }
+        ov.classList.add('is-focus-mode');
+        strip.classList.add('has-thumbs');
+        strip.innerHTML = '';
+        pids.forEach(pid => {
+          const info = remotePeers.get(pid);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `vc-thumb ${pinnedPeerId === pid ? 'is-active' : ''}`;
+          btn.innerHTML = `<span>${info.name}</span>`;
+          btn.addEventListener('click', () => {
+            pinnedPeerId = pid;
+            syncGridLayout();
+          });
+          strip.appendChild(btn);
+        });
+      }
+
       function syncGridLayout() {
         const grid = $('#vcVideoGrid');
         if (!grid) return;
-        const n = remotePeers.size;
+        const pids = [...remotePeers.keys()];
+        const n = pids.length;
         grid.dataset.count = n >= 5 ? 'many' : String(n);
+        if (!pinnedPeerId || !remotePeers.has(pinnedPeerId)) pinnedPeerId = pids[0] || null;
+
+        grid.classList.toggle('is-focus', vcLayoutMode === 'focus' && n >= 2);
+        grid.querySelectorAll('.vc-tile').forEach(t => {
+          t.classList.toggle('is-pinned', vcLayoutMode === 'focus' && t.dataset.pid === pinnedPeerId);
+        });
+
+        const lb = $('#vcLayoutBtn');
+        const sb = $('#vcSwitchPeerBtn');
+        if (lb) {
+          lb.style.display = n >= 2 ? 'inline-flex' : 'none';
+          lb.textContent = vcLayoutMode === 'grid' ? 'Focus view' : 'Grid view';
+        }
+        if (sb) sb.style.display = (n >= 2 && vcLayoutMode === 'focus') ? 'inline-flex' : 'none';
+        renderThumbStrip();
+        updateRoleBadge();
+
         if (n > 0) {
           $('#vcOverlay').classList.add('has-remote');
           $('#vcOverlay').classList.remove('is-matching');
@@ -3175,6 +3302,18 @@
         }
         renderCallPeople();
       }
+      $('#vcLayoutBtn').addEventListener('click', () => {
+        vcLayoutMode = vcLayoutMode === 'grid' ? 'focus' : 'grid';
+        syncGridLayout();
+        toast(vcLayoutMode === 'grid' ? 'Zoom-style Grid view' : 'Spotlight Focus view — tap anyone to switch');
+      });
+      $('#vcSwitchPeerBtn').addEventListener('click', () => {
+        const pids = [...remotePeers.keys()];
+        if (pids.length < 2) return;
+        const cur = Math.max(0, pids.indexOf(pinnedPeerId));
+        pinnedPeerId = pids[(cur + 1) % pids.length];
+        syncGridLayout();
+      });
       function upsertRemoteTile(pid, stream, meta = {}) {
         const prev = remotePeers.get(pid) || { name: 'Friend', code: '', goal: '', stream: null };
         const info = { ...prev, ...meta, stream: stream || prev.stream };
@@ -3186,7 +3325,20 @@
           tile = document.createElement('div');
           tile.className = 'vc-tile';
           tile.dataset.pid = pid;
+          tile.title = 'Click to switch between Focus & Grid view';
           tile.innerHTML = `<video autoplay playsinline></video><span class="vc-tile-label"></span>`;
+          tile.addEventListener('click', () => {
+            if (remotePeers.size < 2) return;
+            if (vcLayoutMode === 'grid') {
+              vcLayoutMode = 'focus';
+              pinnedPeerId = pid;
+            } else if (pinnedPeerId === pid) {
+              vcLayoutMode = 'grid';
+            } else {
+              pinnedPeerId = pid;
+            }
+            syncGridLayout();
+          });
           grid.appendChild(tile);
         }
         tile.querySelector('.vc-tile-label').textContent = info.goal ? `${info.name} · ${info.goal}` : info.name;
@@ -3285,12 +3437,21 @@
         callParticipants.forEach((p, idx) => {
           const row = document.createElement('div');
           row.className = 'vc-person-row';
+          const canKick = isHostRole || !isRealCall;
+          const isPinnedNow = (vcLayoutMode === 'focus' && pinnedPeerId === p.pid);
           row.innerHTML = `
             <div style="min-width:0;"><strong>${p.name}</strong><div style="font-size:11px;opacity:0.65;">${p.real ? 'Connected live' : 'In room'}</div></div>
             <div class="vc-person-actions">
-              <button type="button" class="vc-pbtn vc-pbtn--kick" data-kick="${idx}">Remove</button>
+              ${p.pid ? `<button type="button" class="vc-pbtn vc-pbtn--add" data-pin="${p.pid}">${isPinnedNow ? 'Pinned' : 'Show'}</button>` : ''}
+              ${canKick ? `<button type="button" class="vc-pbtn vc-pbtn--kick" data-kick="${idx}">Remove</button>` : ''}
             </div>`;
-          row.querySelector('[data-kick]').addEventListener('click', () => removeParticipant(idx));
+          row.querySelector('[data-kick]')?.addEventListener('click', () => removeParticipant(idx));
+          row.querySelector('[data-pin]')?.addEventListener('click', () => {
+            pinnedPeerId = p.pid;
+            vcLayoutMode = 'focus';
+            syncGridLayout();
+            $('#vcPeopleDrawer').classList.remove('is-open');
+          });
           activeBox.appendChild(row);
         });
 
@@ -3840,6 +4001,8 @@
         isRealCall = true;
         isHostRole = true;
         openJamAllowed = false;
+        vcLayoutMode = 'grid';
+        updateRoleBadge();
         const pid = codeToPeerId(invCode);
         setConnStatus('Starting camera & room…');
 
@@ -3977,6 +4140,25 @@
           debug: 1,
           config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
         });
+
+        // Allow OTHER guests in the same mesh room to connect directly to THIS guest!
+        peer.on('connection', conn => {
+          bindDataConn(conn);
+          conn.on('open', () => {
+            conn.send({
+              type: 'hello',
+              name: ($('#invName').value || 'Friend').trim(),
+              code: invCode,
+              goal: vcMode === 'study' ? ($('#vcGoalInput').value || '').trim() : ''
+            });
+          });
+        });
+        peer.on('call', call => {
+          if (vcStream) call.answer(vcStream);
+          else call.answer();
+          bindMediaCall(call, 'Friend');
+        });
+        updateRoleBadge();
 
         let attempts = 0;
         function dialHost() {
