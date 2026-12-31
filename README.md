@@ -28,13 +28,9 @@ Omegle-style full-screen video & text chat, upgraded with **Study / Music / Chil
 
 Random video chat apps are fun for a quick spark, but awkward and empty when you want to stay. **Zing** pairs instant 1-on-1 discovery with cozy repeat rooms and effortless friend-adding in one bold, playful interface.
 
+- **Real 2-Device Live Video Calling (WebRTC / PeerJS)** — Host a room on your laptop, scan the QR on your phone, allow camera & mic, and connect live peer-to-peer with synced video, audio, live text chat, camera flip, and Spark reactions!
 - **Instant Omegle-Style Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and jump straight into full-screen mode with `∞` free skips.
-- **Real Selfie Camera PiP** — Optional live mirrored webcam preview (`getUserMedia`) that cleanly shuts off the camera when muted or closed.
-- **Hangout Rooms** — Flip between three distinct live spaces:
-  - **Study** — Working `25 / 5` Pomodoro timer with an SVG progress ring & desk notes.
-  - **Music** — Spinning vinyl turntable, upvoteable queue & custom track requests.
-  - **Chill** — Open group chat with instant icebreaker reactions.
-- **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + image upload fallback), shareable `?invite=ZING-XXXX` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
+- **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + `jsQR` for Safari/iPhone & Chrome), shareable `?call=ZING-XXXX` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
 - **Unlimited Free Reactions** — Fire physics-based canvas particle bursts (`Spark`, `Matcha`, `Heart`, `Vinyl`, `Lantern`, `Crown`) over rooms and active calls.
 - **Safety Built In** — One-tap exit, keyboard shortcuts (`→` for next, `Esc` to close), and a 2-tap **Block & Report** modal always reachable on top of every call.
 
@@ -80,9 +76,10 @@ https://sam-bot-dev.github.io/zing-web/?invite=ZING-DEMO&from=Sammy&room=music
 - **Single self-contained `index.html`** — semantic HTML5, modern CSS custom properties (**Sunny Arcade** tactile pop aesthetic), and vanilla ES6+ JavaScript.
 - **Typography** — [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) + [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans).
 - **Client APIs** — `getUserMedia` (selfie PiP & QR camera scanner), `BarcodeDetector` (native QR scanning with fallback), `Web Share API`, `Canvas 2D` particle bursts, and `localStorage` for friends & personal code.
-- **QR Generation** — [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) (tiny, zero-API, SVG output).
+- **Real-Time P2P** — [`PeerJS`](https://peerjs.com/) WebRTC (`getUserMedia` + Google STUN + live DataChannel chat & reactions) for zero-backend 2-device calling.
+- **QR Scan & Generate** — [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) + [`jsQR`](https://github.com/cozmo/jsQR) + native `BarcodeDetector` (works on iPhone Safari, Chrome Android & laptops).
 
-> *Note: This repository is the interactive web frontend demo / prototype (simulated matching & chat responses, local friend storage).*
+> *Note: Live 2-device calling uses peer-to-peer WebRTC via free public PeerJS signaling + Google STUN (no backend server required). Solo `Video`/`Text` buttons run instant demo previews.*
 
 ---
 

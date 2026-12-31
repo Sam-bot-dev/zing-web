@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <style>
     /* First paint background to prevent flash */
@@ -992,6 +994,34 @@
     }
     .vc-overlay.is-open { opacity: 1; pointer-events: auto; transform: scale(1); }
     .vc-remote { position: absolute; inset: 0; overflow: hidden; }
+    .vc-remote video {
+      width: 100%; height: 100%; object-fit: cover; display: none;
+    }
+    .vc-overlay.has-remote .vc-remote video { display: block; }
+    .vc-overlay.has-remote .vc-remote img { display: none; }
+    .vc-status-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent-mint);
+      display: inline-block; flex-shrink: 0;
+    }
+    .vc-status-dot.is-wait { background: var(--secondary); }
+    .call-lobby {
+      position: fixed; inset: 0; z-index: 230;
+      background: rgba(23, 19, 38, 0.72); backdrop-filter: blur(10px);
+      display: none; place-items: center; padding: 20px;
+    }
+    .call-lobby.is-open { display: grid; }
+    .call-lobby__card {
+      width: min(420px, 100%);
+      background: var(--card); color: var(--ink);
+      border: 2.5px solid #171326; box-shadow: 7px 7px 0 #171326;
+      border-radius: 28px; padding: 26px; text-align: center;
+    }
+    .host-status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: var(--pill);
+      background: var(--card-2); border: 1.5px solid #171326;
+      font-size: 12px; font-weight: 700; margin-top: 8px;
+    }
     .vc-remote img {
       width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
       animation: vc-zoom 18s ease-in-out infinite alternate;
@@ -1697,7 +1727,10 @@
 
   <!-- ==================== FULL-SCREEN OMEGLE VC ==================== -->
   <div class="vc-overlay" id="vcOverlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="vc-remote"><img id="vcImg" src="assets/bump-video.jpg" alt="Matched person" /></div>
+    <div class="vc-remote">
+      <video id="vcRemoteVideo" autoplay playsinline></video>
+      <img id="vcImg" src="assets/bump-video.jpg" alt="Matched person" />
+    </div>
     <canvas class="vc-canvas" id="vcCanvas"></canvas>
     <div class="vc-matching">
       <div class="live-dot" style="width:18px;height:18px;margin-bottom:18px;"></div>
@@ -1756,6 +1789,7 @@
         <button type="button" class="vc-next" id="vcNext">Next →</button>
         <button type="button" class="vc-ib" id="vcMic" aria-label="Mute mic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
         <button type="button" class="vc-ib" id="vcCam" aria-label="Toggle camera"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
+        <button type="button" class="vc-ib" id="vcFlip" aria-label="Flip camera" title="Flip camera"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
         <button type="button" class="vc-ib is-active" id="vcChatBtn" aria-label="Toggle chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
         <button type="button" class="vc-ib" id="vcGift" aria-label="Send Spark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC93C"><path d="M13.5 2L5 13h6l-1.5 9L19 11h-6l.5-9z"/></svg></button>
         <button type="button" class="vc-ib" id="vcAddFriend" aria-label="Add as friend" title="Add Friend"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></button>
@@ -1782,18 +1816,23 @@
       <!-- TAB 1: Share My QR + Link + Code -->
       <div class="hub-pane is-active" data-hub-pane="share">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;" id="invToggle">
-          <button type="button" class="btn btn--primary btn--sm" data-t="room">Current Room</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-t="video">Video Call</button>
+          <button type="button" class="btn btn--primary btn--sm" data-t="video">Live 2-Device Call</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-t="room">Current Room</button>
         </div>
         <input id="invName" class="field-input" type="text" placeholder="Your nickname (e.g. Sammy)" maxlength="24" style="margin-bottom:8px;" />
+        <div style="text-align:center;font-size:12px;font-weight:700;color:var(--muted);">Point your friend's phone camera at this QR to start a real live call</div>
         <div class="qr-frame qr-frame--lg" id="modalQr" aria-label="Large scannable QR code"></div>
         <div style="text-align:center;margin-bottom:10px;">
           <span class="friend-code-badge tabular" id="invCode">ZING-4K8M</span>
           <button type="button" class="chip" id="invRegen" style="margin-left:6px;">New code</button>
+          <div style="display:flex;justify-content:center;">
+            <span class="host-status-pill" id="hostStatusPill"><span class="vc-status-dot is-wait" id="hostStatusDot"></span><span id="hostStatusText">Waiting for friend to scan…</span></span>
+          </div>
         </div>
+        <button type="button" class="btn btn--primary btn--sm" id="hostStartBtn" style="width:100%;margin-bottom:8px;">Start Hosting Live Video Call</button>
         <div class="invite-box-inline" style="margin:0 0 8px;">
           <input id="invUrl" type="text" readonly aria-label="Invite URL" />
-          <button type="button" class="btn btn--primary btn--sm" id="invCopy">Copy</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="invCopy">Copy</button>
         </div>
         <div class="share-grid">
           <a class="share-btn" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
@@ -1801,7 +1840,6 @@
           <a class="share-btn" id="shX" target="_blank" rel="noopener">X / Post</a>
           <button type="button" class="share-btn" id="shNat">Share</button>
         </div>
-        <button type="button" class="btn btn--ghost btn--sm" id="invPrev" style="width:100%;margin-top:10px;">Preview friend's view →</button>
       </div>
 
       <!-- TAB 2: Live Camera QR Scanner + Photo Upload + Manual Code -->
@@ -1876,6 +1914,19 @@
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head"><h3 id="polTitle">House Rules</h3><button type="button" class="vc-x" data-close="policyModal">×</button></div>
       <p id="polBody" style="margin:0;font-size:14.5px;color:var(--muted);line-height:1.65;"></p>
+    </div>
+  </div>
+
+  <!-- Real 2-Device Call Join Lobby (needed for mobile tap-to-allow camera+mic) -->
+  <div class="call-lobby" id="callLobby" role="dialog" aria-modal="true">
+    <div class="call-lobby__card">
+      <div class="friend-code-badge" id="lobbyCodeBadge" style="margin-bottom:12px;">ZING-4K8M</div>
+      <h2 id="lobbyTitle" style="font-family:var(--font-display);font-size:26px;font-weight:800;margin:0 0 8px;">Join live video call?</h2>
+      <p id="lobbySub" style="margin:0 0 20px;font-size:14px;color:var(--muted);">Tap below to turn on your camera &amp; mic and connect live with your friend.</p>
+      <div style="display:grid;gap:10px;">
+        <button type="button" class="btn btn--primary btn--lg" id="lobbyJoinBtn" style="width:100%;">Allow Camera &amp; Join Call</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="lobbyCancelBtn" style="width:100%;">Cancel</button>
+      </div>
     </div>
   </div>
 
@@ -2182,24 +2233,245 @@
         { name: 'Daniel, 25', meta: 'Lisbon · records & travel', img: 'assets/room-music-1.jpg', hi: 'Hey from golden hour! Spinning some warm jazz right now.', rep: ['Hit that Next button or stay and vibe!', 'Adding you to reconnect anytime.'] }
       ];
       let vcIdx = -1, vcSec = 0, vcIv = null, vcStream = null, vcRepIdx = 0;
+      let peer = null, activeCall = null, dataConn = null, isRealCall = false;
+      let localFacing = 'user', vcMicMuted = false, vcCamOff = false;
 
+      function codeToPeerId(code) {
+        return 'zing-live-' + code.toUpperCase().replace(/[^A-Z0-9]/g, '').toLowerCase();
+      }
+      function setHostStatus(text, ready = false) {
+        const t = $('#hostStatusText'), d = $('#hostStatusDot');
+        if (t) t.textContent = text;
+        if (d) d.classList.toggle('is-wait', !ready);
+      }
       function appendVcMsg(txt, me = false) {
         const d = document.createElement('div'); d.className = `vbub ${me ? 'vbub--me' : ''}`; d.textContent = txt;
         const m = $('#vcMsgs'); m.appendChild(d); m.scrollTop = m.scrollHeight;
       }
       function stopCam() {
         if (vcStream) { vcStream.getTracks().forEach(t => t.stop()); vcStream = null; }
-        $('#vcLocal').srcObject = null; $('#vcPip').classList.remove('has-cam'); $('#vcPipLbl').textContent = 'Cam off'; $('#vcCam').classList.remove('is-active');
+        $('#vcLocal').srcObject = null;
+        $('#vcPip').classList.remove('has-cam');
+        $('#vcPipLbl').textContent = 'Cam off';
+        $('#vcCam').classList.remove('is-active');
+        vcCamOff = true;
+      }
+      function teardownPeer() {
+        try { activeCall?.close(); } catch {}
+        try { dataConn?.close(); } catch {}
+        try { peer?.destroy(); } catch {}
+        activeCall = null; dataConn = null; peer = null; isRealCall = false;
+        const rv = $('#vcRemoteVideo'); if (rv) rv.srcObject = null;
+        $('#vcOverlay').classList.remove('has-remote');
+        setHostStatus('Waiting for friend to scan…', false);
+      }
+      async function requestMedia(withAudio = true, facing = localFacing) {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error('Camera unavailable (use HTTPS or localhost)');
+        }
+        try {
+          return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: withAudio });
+        } catch (err) {
+          if (withAudio) return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+          throw err;
+        }
+      }
+      function attachLocalStream(stream) {
+        if (vcStream && vcStream !== stream) vcStream.getTracks().forEach(t => t.stop());
+        vcStream = stream; vcCamOff = false; vcMicMuted = false;
+        $('#vcLocal').srcObject = stream;
+        $('#vcPip').classList.add('has-cam');
+        $('#vcPipLbl').textContent = 'You · Live';
+        $('#vcCam').classList.add('is-active');
+        $('#vcCam').classList.remove('is-off');
+        $('#vcMic').classList.remove('is-off');
       }
       async function toggleCam() {
+        if (isRealCall && vcStream) {
+          const vt = vcStream.getVideoTracks()[0];
+          if (vt) {
+            vcCamOff = !vcCamOff; vt.enabled = !vcCamOff;
+            $('#vcCam').classList.toggle('is-off', vcCamOff);
+            $('#vcPipLbl').textContent = vcCamOff ? 'Cam off' : 'You · Live';
+            return;
+          }
+        }
         if (vcStream) { stopCam(); return; }
-        if (!navigator.mediaDevices?.getUserMedia) { toast('Camera preview unavailable here'); return; }
         try {
-          vcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-          $('#vcLocal').srcObject = vcStream; $('#vcPip').classList.add('has-cam'); $('#vcPipLbl').textContent = 'You · Live'; $('#vcCam').classList.add('is-active');
-        } catch { toast('Allow camera access to show your selfie'); }
+          const s = await requestMedia(isRealCall);
+          attachLocalStream(s);
+        } catch { toast('Allow camera permission in your browser bar'); }
       }
+      async function flipCamera() {
+        localFacing = localFacing === 'user' ? 'environment' : 'user';
+        try {
+          const ns = await requestMedia(isRealCall, localFacing);
+          const newVt = ns.getVideoTracks()[0];
+          if (activeCall?.peerConnection && newVt) {
+            const sender = activeCall.peerConnection.getSenders().find(s => s.track?.kind === 'video');
+            if (sender) await sender.replaceTrack(newVt);
+          }
+          attachLocalStream(ns);
+          toast(`Switched to ${localFacing === 'user' ? 'front' : 'rear'} camera`);
+        } catch { toast('Could not switch camera'); }
+      }
+      function bindDataConn(conn) {
+        dataConn = conn;
+        conn.on('data', payload => {
+          if (!payload) return;
+          if (payload.type === 'chat') appendVcMsg(payload.text, false);
+          if (payload.type === 'spark') { burstVC('#FF4D6D', 38); appendVcMsg('Sent a Spark!', false); }
+          if (payload.type === 'hello' && payload.name) {
+            $('#vcName').textContent = payload.name;
+            $('#vcMeta').textContent = 'Connected live · WebRTC';
+            addFriendEntry(payload.name, payload.code || invCode);
+          }
+        });
+      }
+      function bindMediaCall(call) {
+        activeCall = call; isRealCall = true;
+        call.on('stream', remoteStream => {
+          const rv = $('#vcRemoteVideo');
+          rv.srcObject = remoteStream;
+          rv.play?.().catch(() => {});
+          $('#vcOverlay').classList.add('has-remote');
+          $('#vcOverlay').classList.remove('is-matching');
+          $('#vcMeta').textContent = 'Connected live · HD Video';
+          if (!vcIv) {
+            vcSec = 0; $('#vcTimer').textContent = '00:00';
+            vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+          }
+          toast('Live 2-device video connected!');
+        });
+        call.on('close', () => {
+          if (isRealCall) { toast('Friend left the call'); closeVC(); }
+        });
+      }
+
+      /* HOST a real 2-device session using this device's invite code */
+      async function startHostSession(showModal = false) {
+        if (typeof Peer !== 'function') {
+          toast('PeerJS not loaded — check internet connection'); return;
+        }
+        teardownPeer();
+        isRealCall = true;
+        const pid = codeToPeerId(invCode);
+        setHostStatus('Starting session…', false);
+
+        try {
+          const s = await requestMedia(true);
+          attachLocalStream(s);
+        } catch {
+          toast('Allow camera & mic so your friend can see you');
+        }
+
+        const ov = $('#vcOverlay');
+        if (!showModal) {
+          closeM('inviteModal');
+          ov.classList.add('is-open', 'is-matching');
+          ov.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+          $('#vcMatchTitle').textContent = `Room ${invCode} is LIVE`;
+          $('#vcMatchSub').textContent = 'Ask your friend to scan your QR or enter this code';
+          $('#vcName').textContent = `Waiting (${invCode})`;
+          $('#vcMeta').textContent = 'Share your QR link to connect 2 devices';
+          $('#vcVibe').textContent = invCode;
+          $('#vcMsgs').innerHTML = '';
+          appendVcMsg(`Hosting live call! Share code ${invCode} or scan the QR.`, false);
+        }
+
+        peer = new Peer(pid, {
+          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
+        });
+        peer.on('open', () => {
+          setHostStatus(`LIVE · Waiting for ${invCode}`, true);
+          toast(`Live session ready (${invCode}) — scan QR on phone!`);
+        });
+        peer.on('connection', conn => {
+          bindDataConn(conn);
+          conn.on('open', () => {
+            conn.send({ type: 'hello', name: ($('#invName').value || 'Host').trim(), code: invCode });
+          });
+        });
+        peer.on('call', call => {
+          setHostStatus('Friend joining…', true);
+          if (vcStream) {
+            call.answer(vcStream);
+            bindMediaCall(call);
+          } else {
+            requestMedia(true).then(s => { attachLocalStream(s); call.answer(s); bindMediaCall(call); })
+              .catch(() => { call.answer(); bindMediaCall(call); });
+          }
+        });
+        peer.on('error', err => {
+          console.warn('Peer error:', err);
+          if (err.type === 'unavailable-id') {
+            invCode = newCode();
+            try { localStorage.setItem('zing_my_code', invCode); } catch {}
+            refreshInvModal();
+            setHostStatus('Code rotated — try again', false);
+          } else {
+            setHostStatus('Connection issue — retry', false);
+          }
+        });
+      }
+
+      /* JOIN a real 2-device session from scanned QR / code / URL */
+      async function joinLiveCall(targetCode, hostName = 'Friend') {
+        if (typeof Peer !== 'function') {
+          toast('PeerJS not loaded — check internet connection'); return;
+        }
+        teardownPeer();
+        isRealCall = true;
+        const cleanCode = targetCode.toUpperCase();
+        const hostPid = codeToPeerId(cleanCode);
+        const ov = $('#vcOverlay');
+        $('#callLobby').classList.remove('is-open');
+        closeM('inviteModal');
+        ov.classList.add('is-open', 'is-matching');
+        ov.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        $('#vcMatchTitle').textContent = `Connecting to ${hostName}…`;
+        $('#vcMatchSub').textContent = `Joining ${cleanCode} via live WebRTC`;
+        $('#vcName').textContent = hostName;
+        $('#vcMeta').textContent = `Joining ${cleanCode}…`;
+        $('#vcVibe').textContent = cleanCode;
+        $('#vcMsgs').innerHTML = '';
+
+        let local;
+        try {
+          local = await requestMedia(true);
+          attachLocalStream(local);
+        } catch {
+          toast('Camera/Mic denied! Allow access in browser settings and retry.');
+          closeVC();
+          return;
+        }
+
+        peer = new Peer(undefined, {
+          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
+        });
+        peer.on('open', () => {
+          const conn = peer.connect(hostPid, { reliable: true });
+          bindDataConn(conn);
+          conn.on('open', () => {
+            conn.send({ type: 'hello', name: ($('#invName').value || 'Friend').trim(), code: invCode });
+          });
+          const call = peer.call(hostPid, local);
+          bindMediaCall(call);
+        });
+        peer.on('error', err => {
+          console.warn('Join error:', err);
+          toast(`Could not find ${cleanCode} — make sure host has Zing open!`);
+          $('#vcMatchTitle').textContent = `${cleanCode} isn't hosting yet`;
+          $('#vcMatchSub').textContent = 'Ask your friend to tap "Start Hosting Live Video Call" first';
+        });
+      }
+
+      /* Demo solo preview (when just clicking Start Video without a 2nd device) */
       function openVC(isSkip = false) {
+        teardownPeer();
+        isRealCall = false;
         $('#vcSkips').textContent = '∞ Free skips';
         $('#vcVibe').textContent = interestText();
         const ov = $('#vcOverlay');
@@ -2207,15 +2479,13 @@
         document.body.style.overflow = 'hidden';
         $('#vcMatchTitle').textContent = isSkip ? 'Next person coming up…' : 'Finding someone cool…';
         $('#vcMatchSub').textContent = interests.length ? `Looking for ${interestText()}…` : 'One second, matching anyone online…';
-        clearInterval(vcIv);
+        clearInterval(vcIv); vcIv = null;
         setTimeout(() => {
           vcIdx = (vcIdx + 1) % profiles.length; vcRepIdx = 0;
           const p = profiles[vcIdx];
           $('#vcImg').src = p.img; $('#vcName').textContent = p.name; $('#vcMeta').textContent = p.meta;
           $('#vcMsgs').innerHTML = '';
-          if (interests.length) {
-            appendVcMsg(`You both like ${interestText()}. Say hi!`, false);
-          }
+          if (interests.length) appendVcMsg(`You both like ${interestText()}. Say hi!`, false);
           appendVcMsg(p.hi, false);
           vcSec = 0; $('#vcTimer').textContent = '00:00';
           vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
@@ -2223,29 +2493,47 @@
         }, isSkip ? 480 : 720);
       }
       function closeVC() {
-        clearInterval(vcIv); stopCam();
-        $('#vcOverlay').classList.remove('is-open', 'is-matching'); $('#vcOverlay').setAttribute('aria-hidden', 'true');
+        clearInterval(vcIv); vcIv = null;
+        stopCam();
+        teardownPeer();
+        $('#vcOverlay').classList.remove('is-open', 'is-matching', 'has-remote');
+        $('#vcOverlay').setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       }
 
       $('#heroVideoBtn').addEventListener('click', () => openVC(false));
-      $('#navVideoBtn').addEventListener('click', () => openVC(false));
+      $('#navVideoBtn').addEventListener('click', () => openInvite('video', 'share'));
+      $('#hostStartBtn').addEventListener('click', () => startHostSession(false));
       $('#moodVideo').addEventListener('click', () => openVC(false));
       $('#heroChatBtn').addEventListener('click', () => { openVC(false); $('#vcChat').classList.remove('is-hidden'); $('#vcInput').focus(); });
       $('#moodStudy').addEventListener('click', () => jumpRoom('study'));
       $('#moodMusic').addEventListener('click', () => jumpRoom('music'));
       $('#vcClose').addEventListener('click', closeVC);
-      $('#vcNext').addEventListener('click', () => openVC(true));
+      $('#vcNext').addEventListener('click', () => isRealCall ? startHostSession(false) : openVC(true));
       $('#vcCam').addEventListener('click', toggleCam);
-      $('#vcMic').addEventListener('click', e => { e.currentTarget.classList.toggle('is-off'); toast('Toggled mic'); });
+      $('#vcFlip').addEventListener('click', flipCamera);
+      $('#vcMic').addEventListener('click', e => {
+        vcMicMuted = !vcMicMuted;
+        if (vcStream) vcStream.getAudioTracks().forEach(t => { t.enabled = !vcMicMuted; });
+        e.currentTarget.classList.toggle('is-off', vcMicMuted);
+        toast(vcMicMuted ? 'Mic muted' : 'Mic live');
+      });
       $('#vcChatBtn').addEventListener('click', e => { $('#vcChat').classList.toggle('is-hidden'); e.currentTarget.classList.toggle('is-active'); });
-      $('#vcGift').addEventListener('click', () => { burstVC('#FF4D6D', 38); appendVcMsg('Sent a free Spark!', true); });
-      $('#vcInv').addEventListener('click', () => openInvite('video'));
+      $('#vcGift').addEventListener('click', () => {
+        burstVC('#FF4D6D', 38);
+        appendVcMsg('Sent a free Spark!', true);
+        if (dataConn?.open) dataConn.send({ type: 'spark' });
+      });
+      $('#vcInv').addEventListener('click', () => openInvite('video', 'share'));
       $('#vcRep').addEventListener('click', () => openM('reportModal'));
       function sendVc(txt) {
         appendVcMsg(txt, true);
-        const p = profiles[Math.max(0, vcIdx)];
-        setTimeout(() => { appendVcMsg(p.rep[vcRepIdx % p.rep.length], false); vcRepIdx++; }, 560);
+        if (isRealCall && dataConn?.open) {
+          dataConn.send({ type: 'chat', text: txt });
+        } else {
+          const p = profiles[Math.max(0, vcIdx)];
+          setTimeout(() => { appendVcMsg(p.rep[vcRepIdx % p.rep.length], false); vcRepIdx++; }, 560);
+        }
       }
       $$('.vc-ice').forEach(b => b.addEventListener('click', () => sendVc(b.dataset.ice)));
       $('#vcForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#vcInput').value.trim(); if (!v) return; $('#vcInput').value = ''; sendVc(v); });
@@ -2341,14 +2629,21 @@
       }
 
       function makeUrl(t = invTarget) {
-        const u = new URLSearchParams({ invite: invCode });
-        const from = ($('#invName').value || '').trim(); if (from) u.set('from', from);
-        if (t === 'video') u.set('mode', 'video');
-        else { u.set('room', $('#roomStage').dataset.vibe || 'study'); u.set('title', $('#roomTitle').textContent.trim()); }
+        const u = new URLSearchParams();
+        const from = ($('#invName').value || '').trim();
+        if (t === 'video') {
+          u.set('call', invCode);
+          if (from) u.set('from', from);
+        } else {
+          u.set('invite', invCode);
+          if (from) u.set('from', from);
+          u.set('room', $('#roomStage').dataset.vibe || 'study');
+          u.set('title', $('#roomTitle').textContent.trim());
+        }
         return `${location.origin}${location.pathname}?${u.toString()}`;
       }
       function refreshInlineInvite() {
-        const url = makeUrl('room');
+        const url = makeUrl('video');
         $('#inlineCodeBadge').textContent = invCode;
         renderQR($('#inlineQr'), url, 112);
       }
@@ -2369,7 +2664,7 @@
         $$('.hub-pane').forEach(p => p.classList.toggle('is-active', p.dataset.hubPane === tab));
         if (tab !== 'scan') stopScanner();
       }
-      function openInvite(t = 'room', tab = 'share') {
+      function openInvite(t = 'video', tab = 'share') {
         invTarget = t;
         $$('#invToggle button').forEach(b => {
           b.className = b.dataset.t === t ? 'btn btn--primary btn--sm' : 'btn btn--ghost btn--sm';
@@ -2379,7 +2674,7 @@
         openM('inviteModal');
       }
 
-      /* Camera QR Scanner (BarcodeDetector + photo upload fallback) */
+      /* Camera QR Scanner using jsQR (works on iPhone Safari, Android, Laptop!) */
       function stopScanner() {
         clearInterval(scanTimer); scanTimer = null;
         if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
@@ -2387,25 +2682,40 @@
         $('#scannerBox')?.classList.remove('is-scanning');
         const btn = $('#startScanBtn'); if (btn) btn.textContent = 'Start Camera Scanner';
       }
+      function promptJoinCall(code, from = 'Friend') {
+        const lobby = $('#callLobby');
+        $('#lobbyCodeBadge').textContent = code.toUpperCase();
+        $('#lobbyTitle').textContent = `Join ${from}'s live video call?`;
+        $('#lobbySub').textContent = `Tap below to allow camera & mic and connect directly to ${from} on WebRTC.`;
+        $('#lobbyJoinBtn').onclick = () => joinLiveCall(code, from);
+        $('#lobbyCancelBtn').onclick = () => lobby.classList.remove('is-open');
+        lobby.classList.add('is-open');
+      }
       function handleScannedPayload(raw) {
         const txt = (raw || '').trim();
         if (!txt) return false;
         stopScanner();
-        if (txt.includes('invite=')) {
+        if (txt.includes('invite=') || txt.includes('call=')) {
           try {
             const parsed = new URL(txt.startsWith('http') ? txt : `${location.origin}${location.pathname}?${txt.replace(/^\?/, '')}`);
             const from = parsed.searchParams.get('from') || 'Friend';
-            const code = parsed.searchParams.get('invite') || newCode();
+            const code = parsed.searchParams.get('call') || parsed.searchParams.get('invite') || newCode();
+            const mode = parsed.searchParams.get('mode');
             addFriendEntry(from, code);
             closeM('inviteModal');
-            showInviteBanner(parsed.searchParams);
+            if (mode === 'video' || parsed.searchParams.has('call')) {
+              promptJoinCall(code, from);
+            } else {
+              showInviteBanner(parsed.searchParams);
+            }
             return true;
           } catch {}
         }
         const match = txt.toUpperCase().match(/ZING-[A-Z0-9]{4}/);
         if (match) {
           addFriendEntry(`Friend (${match[0].slice(5)})`, match[0]);
-          setHubTab('friends');
+          closeM('inviteModal');
+          promptJoinCall(match[0], `Friend (${match[0].slice(5)})`);
           return true;
         }
         addFriendEntry(txt.slice(0, 24), newCode());
@@ -2422,37 +2732,53 @@
           scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
           const video = $('#scanVideo');
           video.srcObject = scanStream;
+          video.play?.().catch(() => {});
           $('#scannerBox').classList.add('is-scanning');
           $('#startScanBtn').textContent = 'Stop Scanner';
-          if ('BarcodeDetector' in window) {
-            const det = new BarcodeDetector({ formats: ['qr_code'] });
-            scanTimer = setInterval(async () => {
-              try {
+          const tmpCanvas = document.createElement('canvas');
+          const tmpCtx = tmpCanvas.getContext('2d', { willReadFrequently: true });
+          const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+          scanTimer = setInterval(async () => {
+            if (video.readyState < 2) return;
+            try {
+              if (det) {
                 const codes = await det.detect(video);
-                if (codes.length && codes[0].rawValue) {
-                  handleScannedPayload(codes[0].rawValue);
-                }
-              } catch {}
-            }, 350);
-          } else {
-            toast('Camera ready! On Safari/iPhone, use your Phone Camera app or Upload QR.');
-          }
+                if (codes.length && codes[0].rawValue) { handleScannedPayload(codes[0].rawValue); return; }
+              }
+              if (typeof jsQR === 'function') {
+                tmpCanvas.width = video.videoWidth;
+                tmpCanvas.height = video.videoHeight;
+                tmpCtx.drawImage(video, 0, 0, tmpCanvas.width, tmpCanvas.height);
+                const imgData = tmpCtx.getImageData(0, 0, tmpCanvas.width, tmpCanvas.height);
+                const found = jsQR(imgData.data, imgData.width, imgData.height);
+                if (found?.data) { handleScannedPayload(found.data); return; }
+              }
+            } catch {}
+          }, 260);
         } catch {
-          toast('Allow camera permission or paste a code below');
+          toast('Allow camera permission or paste the ZING code below');
         }
       }
       $('#startScanBtn').addEventListener('click', startScanner);
       $('#qrFileInput').addEventListener('change', async e => {
         const file = e.target.files?.[0]; if (!file) return;
-        if ('BarcodeDetector' in window) {
-          try {
-            const bmp = await createImageBitmap(file);
+        try {
+          const bmp = await createImageBitmap(file);
+          if ('BarcodeDetector' in window) {
             const det = new BarcodeDetector({ formats: ['qr_code'] });
             const codes = await det.detect(bmp);
             if (codes.length && codes[0].rawValue) { handleScannedPayload(codes[0].rawValue); return; }
-          } catch {}
-        }
-        toast('Could not detect QR in photo — try pasting the ZING code below!');
+          }
+          if (typeof jsQR === 'function') {
+            const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+            const ctx = cv.getContext('2d'); ctx.drawImage(bmp, 0, 0);
+            const id = ctx.getImageData(0, 0, cv.width, cv.height);
+            const found = jsQR(id.data, id.width, id.height);
+            if (found?.data) { handleScannedPayload(found.data); return; }
+          }
+        } catch {}
+        toast('Could not read QR — try pasting the ZING code below!');
         e.target.value = '';
       });
       $('#manualCodeForm').addEventListener('submit', e => {
@@ -2507,7 +2833,6 @@
         setTimeout(() => { btn.textContent = old; }, 1600);
       }
       $('#invCopy').addEventListener('click', () => copyStr($('#invUrl').value, $('#invCopy')));
-      $('#inlineCopyBtn').addEventListener('click', () => copyStr(makeUrl('room'), $('#inlineCopyBtn')));
       $('#shNat').addEventListener('click', async () => {
         const url = $('#invUrl').value;
         if (navigator.share) { try { await navigator.share({ title: 'Join me on Zing', url }); } catch {} }
@@ -2529,11 +2854,17 @@
         bar.classList.add('is-open');
       }
       $('#inviteBarX').addEventListener('click', () => $('#inviteBar').classList.remove('is-open'));
-      $('#invPrev').addEventListener('click', () => { const u = new URL(makeUrl(invTarget)); closeM('inviteModal'); stopScanner(); showInviteBanner(u.searchParams); });
-      $('#inlinePreviewBtn').addEventListener('click', () => { const u = new URL(makeUrl('room')); showInviteBanner(u.searchParams); });
+      $('#invPrev')?.addEventListener('click', () => { const u = new URL(makeUrl(invTarget)); closeM('inviteModal'); stopScanner(); showInviteBanner(u.searchParams); });
+      $('#inlinePreviewBtn').addEventListener('click', () => promptJoinCall(invCode, ($('#invName').value || 'Host').trim()));
+      $('#inlineCopyBtn').addEventListener('click', () => copyStr(makeUrl('video'), $('#inlineCopyBtn')));
       refreshInlineInvite();
       const sp = new URLSearchParams(location.search);
-      if (sp.get('invite')) setTimeout(() => showInviteBanner(sp), 450);
+      if (sp.get('call')) {
+        const c = sp.get('call'), f = sp.get('from') || 'Friend';
+        setTimeout(() => promptJoinCall(c, f), 250);
+      } else if (sp.get('invite')) {
+        setTimeout(() => showInviteBanner(sp), 450);
+      }
 
       /* ---------------- Report & Policies ---------------- */
       $('#openSafetyBtn').addEventListener('click', () => openM('reportModal'));
