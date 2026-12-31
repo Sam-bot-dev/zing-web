@@ -1144,6 +1144,122 @@
     }
     .vc-ib.is-active { background: var(--secondary); color: #171326; border-color: var(--secondary); }
     .vc-ib.is-off { background: rgba(255,77,109,0.24); border-color: rgba(255,77,109,0.6); color: #FF8AA0; }
+    /* ==================== STUDY / POMODORO VC THEME ==================== */
+    .vc-overlay[data-vc-mode="study"] {
+      background: #0D1914;
+      color: #F4F7EE;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-remote::after {
+      background:
+        linear-gradient(180deg, rgba(13,25,20,0.72) 0%, rgba(13,25,20,0.12) 34%, rgba(13,25,20,0.18) 64%, rgba(13,25,20,0.86) 100%);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-pip {
+      border-color: #CFE5C2;
+      border-radius: 20px;
+      background: #13251D;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-avatar {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-pill {
+      background: rgba(13, 25, 20, 0.72);
+      border-color: rgba(207, 229, 194, 0.24);
+      color: #F4F7EE;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-chat {
+      background: rgba(13, 25, 20, 0.74);
+      border-color: rgba(207, 229, 194, 0.20);
+    }
+    .vc-overlay[data-vc-mode="study"] .vbub--me {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-dock {
+      background: rgba(13, 25, 20, 0.84);
+      border-color: rgba(207, 229, 194, 0.24);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-next {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-ib.is-active {
+      background: #E9C46A;
+      color: #1A160B;
+      border-color: #E9C46A;
+    }
+    .vc-study-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px 7px 16px;
+      border-radius: var(--pill);
+      background: rgba(13, 25, 20, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(207, 229, 194, 0.36);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-study-bar { display: inline-flex; }
+    .vc-study-time {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: #CFE5C2;
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+    }
+    .vc-study-btn {
+      border: 1px solid rgba(207, 229, 194, 0.28);
+      background: rgba(207, 229, 194, 0.12);
+      color: #F4F7EE;
+      border-radius: var(--pill);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vc-study-btn--go {
+      background: #CFE5C2;
+      color: #0D1914;
+      border-color: #CFE5C2;
+    }
+    .vc-goal-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 11px;
+      border-radius: 12px;
+      background: rgba(13, 25, 20, 0.68);
+      border: 1px solid rgba(207, 229, 194, 0.28);
+      font-size: 12.5px;
+      color: #CFE5C2;
+      font-weight: 600;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-goal-chip { display: inline-flex; }
+    .vc-study-goal-row {
+      display: none;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(207, 229, 194, 0.14);
+      background: rgba(207, 229, 194, 0.06);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-study-goal-row { display: flex; }
+    .vc-study-goal-row input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(207, 229, 194, 0.24);
+      background: rgba(0, 0, 0, 0.22);
+      color: #F4F7EE;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    @media (max-width: 780px) {
+      .vc-study-bar { order: 3; width: 100%; justify-content: space-between; }
+    }
+
     @media (max-width: 780px) {
       .vc-mid { flex-direction: column; align-items: stretch; justify-content: flex-end; }
       .vc-left { flex-direction: row; justify-content: space-between; align-items: flex-end; width: 100%; }
@@ -1221,6 +1337,122 @@
       position: fixed; right: 16px; bottom: 16px; z-index: 260;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
+    /* ==================== STUDY / POMODORO VC THEME ==================== */
+    .vc-overlay[data-vc-mode="study"] {
+      background: #0D1914;
+      color: #F4F7EE;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-remote::after {
+      background:
+        linear-gradient(180deg, rgba(13,25,20,0.72) 0%, rgba(13,25,20,0.12) 34%, rgba(13,25,20,0.18) 64%, rgba(13,25,20,0.86) 100%);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-pip {
+      border-color: #CFE5C2;
+      border-radius: 20px;
+      background: #13251D;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-avatar {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-pill {
+      background: rgba(13, 25, 20, 0.72);
+      border-color: rgba(207, 229, 194, 0.24);
+      color: #F4F7EE;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-chat {
+      background: rgba(13, 25, 20, 0.74);
+      border-color: rgba(207, 229, 194, 0.20);
+    }
+    .vc-overlay[data-vc-mode="study"] .vbub--me {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-dock {
+      background: rgba(13, 25, 20, 0.84);
+      border-color: rgba(207, 229, 194, 0.24);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-next {
+      background: #CFE5C2;
+      color: #0D1914;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-ib.is-active {
+      background: #E9C46A;
+      color: #1A160B;
+      border-color: #E9C46A;
+    }
+    .vc-study-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px 7px 16px;
+      border-radius: var(--pill);
+      background: rgba(13, 25, 20, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(207, 229, 194, 0.36);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-study-bar { display: inline-flex; }
+    .vc-study-time {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: #CFE5C2;
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+    }
+    .vc-study-btn {
+      border: 1px solid rgba(207, 229, 194, 0.28);
+      background: rgba(207, 229, 194, 0.12);
+      color: #F4F7EE;
+      border-radius: var(--pill);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vc-study-btn--go {
+      background: #CFE5C2;
+      color: #0D1914;
+      border-color: #CFE5C2;
+    }
+    .vc-goal-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 11px;
+      border-radius: 12px;
+      background: rgba(13, 25, 20, 0.68);
+      border: 1px solid rgba(207, 229, 194, 0.28);
+      font-size: 12.5px;
+      color: #CFE5C2;
+      font-weight: 600;
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-goal-chip { display: inline-flex; }
+    .vc-study-goal-row {
+      display: none;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(207, 229, 194, 0.14);
+      background: rgba(207, 229, 194, 0.06);
+    }
+    .vc-overlay[data-vc-mode="study"] .vc-study-goal-row { display: flex; }
+    .vc-study-goal-row input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(207, 229, 194, 0.24);
+      background: rgba(0, 0, 0, 0.22);
+      color: #F4F7EE;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    @media (max-width: 780px) {
+      .vc-study-bar { order: 3; width: 100%; justify-content: space-between; }
+    }
+
     @media (max-width: 780px) { .toasts { bottom: 78px; left: 16px; right: 16px; align-items: center; } }
     .toast {
       padding: 11px 16px; border-radius: var(--pill);
@@ -1547,7 +1779,10 @@
                   </div>
                 </div>
               </div>
-              <input class="field-input" type="text" value="Finishing chapter 4 &amp; sketching ideas" aria-label="Your study desk note" />
+              <input class="field-input" id="studyDeskGoal" type="text" value="Finishing chapter 4 &amp; sketching ideas" aria-label="Your study desk note" />
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn--primary btn--sm" id="hostStudyRoomBtn" style="flex:1;background:linear-gradient(135deg,#184A38,#0D2D22);box-shadow:0 4px 0 #171326;">Host Live Pomodoro Video Room</button>
+              </div>
             </div>
 
             <!-- Music Pane -->
@@ -1757,9 +1992,19 @@
 
     <div class="vc-top">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <span class="vc-pill tabular"><span class="live-dot"></span> zing vc · <span id="vcTimer">00:00</span></span>
+        <span class="vc-pill tabular"><span class="live-dot" id="vcTopDot"></span> <span id="vcTopBrand">zing vc</span> · <span id="vcTimer">00:00</span></span>
         <span class="vc-pill" id="vcVibe">Random</span>
       </div>
+
+      <!-- Synced Study Pomodoro Bar (visible in Study Mode) -->
+      <div class="vc-study-bar" id="vcStudyBar">
+        <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#E9C46A;" id="vcPomoPhase">Focus</span>
+        <span class="vc-study-time" id="vcPomoTime">25:00</span>
+        <button type="button" class="vc-study-btn vc-study-btn--go" id="vcPomoToggle">Start</button>
+        <button type="button" class="vc-study-btn" id="vcPomoBreak">5m</button>
+        <button type="button" class="vc-study-btn" id="vcPomoReset">↺</button>
+      </div>
+
       <div style="display:flex;gap:8px;align-items:center;">
         <span class="vc-pill" id="vcSkips">∞ Free skips</span>
         <button type="button" class="vc-x" id="vcClose" aria-label="Exit video call">
@@ -1781,15 +2026,20 @@
         <div class="vc-name">
           <h2 id="vcName">Ananya, 22</h2>
           <p id="vcMeta">Bengaluru · design &amp; lo-fi</p>
+          <span class="vc-goal-chip" id="vcPeerGoal">Goal: Quiet focus sprint</span>
         </div>
       </div>
 
       <aside class="vc-chat" id="vcChat">
         <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.12);font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;">
-          <span>Live chat</span><span style="opacity:0.6;">Esc to exit</span>
+          <span id="vcChatTitle">Live chat</span><span style="opacity:0.6;">Esc to exit</span>
         </div>
+        <form class="vc-study-goal-row" id="vcGoalForm">
+          <input id="vcGoalInput" type="text" placeholder="Your study goal (synced to buddy)…" maxlength="60" />
+          <button type="submit" class="vc-study-btn vc-study-btn--go">Set</button>
+        </form>
         <div class="vc-chat-msgs" id="vcMsgs"></div>
-        <div class="vc-ice-row">
+        <div class="vc-ice-row" id="vcIceRow">
           <button type="button" class="vc-ice" data-ice="Hey! What's up?">Hey!</button>
           <button type="button" class="vc-ice" data-ice="Where are you joining from?">Where from?</button>
           <button type="button" class="vc-ice" data-ice="Favorite song right now?">Song rec?</button>
@@ -2252,6 +2502,95 @@
       let vcIdx = -1, vcSec = 0, vcIv = null, vcStream = null, vcRepIdx = 0;
       let peer = null, activeCall = null, dataConn = null, isRealCall = false;
       let localFacing = 'user', vcMicMuted = false, vcCamOff = false;
+      let vcMode = 'bump'; // 'bump' | 'study'
+      let vcPomoTotal = 1500, vcPomoLeft = 1500, vcPomoRunning = false, vcPomoIv = null, vcPomoPhase = 'Focus';
+
+      function playChime() {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(528, ac.currentTime);
+          o.frequency.exponentialRampToValueAtTime(660, ac.currentTime + 0.35);
+          g.gain.setValueAtTime(0.08, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.9);
+          o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.95);
+        } catch {}
+      }
+
+      function setVcMode(mode = 'bump') {
+        vcMode = mode;
+        const ov = $('#vcOverlay');
+        ov.dataset.vcMode = mode;
+        if (mode === 'study') {
+          $('#vcTopBrand').textContent = 'study room';
+          $('#vcTopDot').style.background = '#CFE5C2';
+          $('#vcChatTitle').textContent = 'Quiet check-ins';
+          $('#vcNext').textContent = 'Share QR';
+          $('#vcIceRow').innerHTML = `
+            <button type="button" class="vc-ice" data-ice="Ready for a 25m sprint!">Ready 25m!</button>
+            <button type="button" class="vc-ice" data-ice="Finished my task!">Done!</button>
+            <button type="button" class="vc-ice" data-ice="Quick 5m break chat?">5m break?</button>`;
+          $$('#vcIceRow .vc-ice').forEach(b => b.addEventListener('click', () => sendVc(b.dataset.ice)));
+          const g = ($('#studyDeskGoal')?.value || 'Quiet focus sprint').trim();
+          $('#vcGoalInput').value = g;
+        } else {
+          $('#vcTopBrand').textContent = 'zing vc';
+          $('#vcTopDot').style.background = '';
+          $('#vcChatTitle').textContent = 'Live chat';
+          $('#vcNext').textContent = 'Next →';
+          $('#vcIceRow').innerHTML = `
+            <button type="button" class="vc-ice" data-ice="Hey! What's up?">Hey!</button>
+            <button type="button" class="vc-ice" data-ice="Where are you joining from?">Where from?</button>
+            <button type="button" class="vc-ice" data-ice="Favorite song right now?">Song rec?</button>`;
+          $$('#vcIceRow .vc-ice').forEach(b => b.addEventListener('click', () => sendVc(b.dataset.ice)));
+        }
+      }
+
+      function renderVcPomo() {
+        const m = String(Math.floor(vcPomoLeft / 60)).padStart(2, '0');
+        const s = String(vcPomoLeft % 60).padStart(2, '0');
+        $('#vcPomoTime').textContent = `${m}:${s}`;
+        $('#vcPomoPhase').textContent = vcPomoPhase;
+        $('#vcPomoToggle').textContent = vcPomoRunning ? 'Pause' : 'Start';
+      }
+      function applyPomoState(st, broadcast = false) {
+        clearInterval(vcPomoIv); vcPomoIv = null;
+        vcPomoTotal = st.total; vcPomoLeft = st.left; vcPomoRunning = st.running; vcPomoPhase = st.phase;
+        renderVcPomo();
+        if (vcPomoRunning) {
+          vcPomoIv = setInterval(() => {
+            if (vcPomoLeft > 0) {
+              vcPomoLeft -= 1;
+              renderVcPomo();
+            } else {
+              clearInterval(vcPomoIv); vcPomoIv = null; vcPomoRunning = false;
+              renderVcPomo(); playChime();
+              toast(`${vcPomoPhase} complete! Nice focus.`);
+            }
+          }, 1000);
+        }
+        if (broadcast && dataConn?.open) {
+          dataConn.send({ type: 'pomo', state: st });
+        }
+      }
+      $('#vcPomoToggle').addEventListener('click', () => {
+        applyPomoState({ total: vcPomoTotal, left: vcPomoLeft, running: !vcPomoRunning, phase: vcPomoPhase }, true);
+      });
+      $('#vcPomoBreak').addEventListener('click', () => {
+        applyPomoState({ total: 300, left: 300, running: true, phase: 'Break' }, true);
+        toast('5-minute break started for both devices');
+      });
+      $('#vcPomoReset').addEventListener('click', () => {
+        applyPomoState({ total: 1500, left: 1500, running: false, phase: 'Focus' }, true);
+      });
+      $('#vcGoalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const g = $('#vcGoalInput').value.trim(); if (!g) return;
+        if (dataConn?.open) dataConn.send({ type: 'goal', text: g });
+        appendVcMsg(`Study goal set: ${g}`, true);
+        toast('Study goal updated & synced!');
+      });
+      renderVcPomo();
 
       const ICE_SERVERS = [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -2370,10 +2709,16 @@
         conn.on('data', payload => {
           if (!payload) return;
           if (payload.type === 'chat') appendVcMsg(payload.text, false);
-          if (payload.type === 'spark') { burstVC('#FF4D6D', 38); appendVcMsg('Sent a Spark!', false); }
+          if (payload.type === 'spark') { burstVC(vcMode === 'study' ? '#CFE5C2' : '#FF4D6D', 36); appendVcMsg(vcMode === 'study' ? 'Sent quiet kudos!' : 'Sent a Spark!', false); }
+          if (payload.type === 'pomo' && payload.state) applyPomoState(payload.state, false);
+          if (payload.type === 'goal' && payload.text) {
+            $('#vcPeerGoal').textContent = `Goal: ${payload.text}`;
+            toast(`Buddy goal: ${payload.text}`);
+          }
           if (payload.type === 'hello' && payload.name) {
             $('#vcName').textContent = payload.name;
-            $('#vcMeta').textContent = 'Connected live · WebRTC';
+            $('#vcMeta').textContent = vcMode === 'study' ? 'Study buddy connected · Mic optional' : 'Connected live · WebRTC';
+            if (payload.goal) $('#vcPeerGoal').textContent = `Goal: ${payload.goal}`;
             addFriendEntry(payload.name, payload.code || invCode);
           }
         });
@@ -2438,11 +2783,12 @@
       }
 
       /* HOST a real 2-device session using this device's invite code */
-      async function startHostSession(showModal = false) {
+      async function startHostSession(showModal = false, mode = 'bump') {
         if (typeof Peer !== 'function') {
           toast('PeerJS not loaded — check internet connection'); return;
         }
         teardownPeer();
+        setVcMode(mode);
         isRealCall = true;
         const pid = codeToPeerId(invCode);
         setConnStatus('Starting camera & room…');
@@ -2454,34 +2800,53 @@
           ov.classList.add('is-open', 'is-matching');
           ov.setAttribute('aria-hidden', 'false');
           document.body.style.overflow = 'hidden';
-          $('#vcMatchTitle').textContent = `Room ${invCode} is LIVE`;
-          $('#vcMatchSub').textContent = 'Scan this QR with your phone camera to connect live!';
-          $('#vcName').textContent = `Waiting (${invCode})`;
-          $('#vcMeta').textContent = 'Scan QR on your friend’s phone';
-          $('#vcVibe').textContent = invCode;
+          $('#vcMatchTitle').textContent = mode === 'study' ? `Study Desk ${invCode}` : `Room ${invCode} is LIVE`;
+          $('#vcMatchSub').textContent = mode === 'study'
+            ? 'Friends scan this QR to join your synced 25/5 Pomodoro desk (mic muted by default).'
+            : 'Scan this QR with your phone camera to connect live!';
+          $('#vcName').textContent = mode === 'study' ? `Study Host (${invCode})` : `Waiting (${invCode})`;
+          $('#vcMeta').textContent = mode === 'study' ? 'Quiet focus room · Synced timer' : 'Scan QR on your friend’s phone';
+          $('#vcVibe').textContent = mode === 'study' ? 'Study · 25/5' : invCode;
           $('#vcMsgs').innerHTML = '';
-          appendVcMsg(`Hosting live call! Scan the QR or enter ${invCode}.`, false);
-          renderQR($('#vcWaitQr'), makeUrl('video'), 160);
+          appendVcMsg(mode === 'study' ? `Study desk open! Share QR or code ${invCode}. Mics start muted.` : `Hosting live call! Scan the QR or enter ${invCode}.`, false);
+          renderQR($('#vcWaitQr'), makeUrl(mode === 'study' ? 'study' : 'video'), 160);
           $('#vcWaitQr').classList.add('is-shown');
+          if (mode === 'study') $('#vcImg').src = 'assets/room-study-1.jpg';
         }
 
         const mediaPromise = requestMedia(true)
-          .then(s => { attachLocalStream(s); return s; })
-          .catch(() => { toast('Allow camera & mic so your friend can see you'); return null; });
+          .then(s => {
+            attachLocalStream(s);
+            if (mode === 'study') {
+              vcMicMuted = true;
+              s.getAudioTracks().forEach(t => { t.enabled = false; });
+              $('#vcMic').classList.add('is-off');
+            }
+            return s;
+          })
+          .catch(() => { toast('Allow camera so your buddy can see your desk'); return null; });
 
         peer = new Peer(pid, {
           debug: 1,
           config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
         });
         peer.on('open', () => {
-          setConnStatus(`LIVE · Waiting for ${invCode}`);
+          setConnStatus(mode === 'study' ? `Study Desk Ready · ${invCode}` : `LIVE · Waiting for ${invCode}`);
           toast(`Ready! Scan QR on your other device`);
         });
         peer.on('connection', conn => {
           bindDataConn(conn);
           conn.on('open', () => {
-            setConnStatus('Friend connected! Linking video…');
-            conn.send({ type: 'hello', name: ($('#invName').value || 'Host').trim(), code: invCode });
+            setConnStatus('Buddy joined! Linking video…');
+            conn.send({
+              type: 'hello',
+              name: ($('#invName').value || 'Host').trim(),
+              code: invCode,
+              goal: mode === 'study' ? ($('#vcGoalInput').value || '').trim() : ''
+            });
+            if (mode === 'study') {
+              conn.send({ type: 'pomo', state: { total: vcPomoTotal, left: vcPomoLeft, running: vcPomoRunning, phase: vcPomoPhase } });
+            }
           });
         });
         peer.on('call', async call => {
@@ -2505,11 +2870,12 @@
       }
 
       /* JOIN a real 2-device session from scanned QR / code / URL */
-      async function joinLiveCall(targetCode, hostName = 'Friend') {
+      async function joinLiveCall(targetCode, hostName = 'Friend', mode = 'bump') {
         if (typeof Peer !== 'function') {
           toast('PeerJS not loaded — check internet connection'); return;
         }
         teardownPeer();
+        setVcMode(mode);
         isRealCall = true;
         const cleanCode = targetCode.toUpperCase();
         const hostPid = codeToPeerId(cleanCode);
@@ -2520,11 +2886,11 @@
         ov.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         $('#vcWaitQr').classList.remove('is-shown');
-        $('#vcMatchTitle').textContent = `Connecting to ${hostName}…`;
-        $('#vcMatchSub').textContent = `Linking ${cleanCode} via live WebRTC + TURN relay`;
+        $('#vcMatchTitle').textContent = mode === 'study' ? `Joining ${hostName}'s Study Desk…` : `Connecting to ${hostName}…`;
+        $('#vcMatchSub').textContent = mode === 'study' ? 'Mic starts muted · Syncing 25/5 Pomodoro timer' : `Linking ${cleanCode} via live WebRTC + TURN relay`;
         $('#vcName').textContent = hostName;
         $('#vcMeta').textContent = `Joining ${cleanCode}…`;
-        $('#vcVibe').textContent = cleanCode;
+        $('#vcVibe').textContent = mode === 'study' ? 'Study · 25/5' : cleanCode;
         $('#vcMsgs').innerHTML = '';
         setConnStatus('Starting camera…');
 
@@ -2532,6 +2898,11 @@
         try {
           local = await requestMedia(true);
           attachLocalStream(local);
+          if (mode === 'study') {
+            vcMicMuted = true;
+            local.getAudioTracks().forEach(t => { t.enabled = false; });
+            $('#vcMic').classList.add('is-off');
+          }
         } catch {
           toast('Camera/Mic denied! Allow access in browser settings.');
           closeVC();
@@ -2552,7 +2923,12 @@
           const conn = peer.connect(hostPid, { reliable: true });
           bindDataConn(conn);
           conn.on('open', () => {
-            conn.send({ type: 'hello', name: ($('#invName').value || 'Friend').trim(), code: invCode });
+            conn.send({
+              type: 'hello',
+              name: ($('#invName').value || 'Friend').trim(),
+              code: invCode,
+              goal: mode === 'study' ? ($('#vcGoalInput').value || '').trim() : ''
+            });
           });
           const call = peer.call(hostPid, local);
           bindMediaCall(call);
@@ -2574,6 +2950,7 @@
       /* Demo solo preview (when just clicking Start Video without a 2nd device) */
       function openVC(isSkip = false) {
         teardownPeer();
+        setVcMode('bump');
         isRealCall = false;
         $('#vcSkips').textContent = '∞ Free skips';
         $('#vcVibe').textContent = interestText();
@@ -2606,13 +2983,14 @@
 
       $('#heroVideoBtn').addEventListener('click', () => openVC(false));
       $('#navVideoBtn').addEventListener('click', () => openInvite('video', 'share'));
-      $('#hostStartBtn').addEventListener('click', () => startHostSession(false));
+      $('#hostStartBtn').addEventListener('click', () => startHostSession(false, invTarget === 'study' ? 'study' : 'bump'));
+      $('#hostStudyRoomBtn').addEventListener('click', () => startHostSession(false, 'study'));
       $('#moodVideo').addEventListener('click', () => openVC(false));
       $('#heroChatBtn').addEventListener('click', () => { openVC(false); $('#vcChat').classList.remove('is-hidden'); $('#vcInput').focus(); });
-      $('#moodStudy').addEventListener('click', () => jumpRoom('study'));
+      $('#moodStudy').addEventListener('click', () => startHostSession(false, 'study'));
       $('#moodMusic').addEventListener('click', () => jumpRoom('music'));
-      $('#vcClose').addEventListener('click', closeVC);
-      $('#vcNext').addEventListener('click', () => isRealCall ? startHostSession(false) : openVC(true));
+      $('#vcClose').addEventListener('click', () => { clearInterval(vcPomoIv); vcPomoIv = null; vcPomoRunning = false; closeVC(); });
+      $('#vcNext').addEventListener('click', () => vcMode === 'study' ? openInvite('study', 'share') : (isRealCall ? startHostSession(false, 'bump') : openVC(true)));
       $('#vcCam').addEventListener('click', toggleCam);
       $('#vcFlip').addEventListener('click', flipCamera);
       $('#vcMic').addEventListener('click', e => {
@@ -2734,7 +3112,10 @@
       function makeUrl(t = invTarget) {
         const u = new URLSearchParams();
         const from = ($('#invName').value || '').trim();
-        if (t === 'video') {
+        if (t === 'study') {
+          u.set('study', invCode);
+          if (from) u.set('from', from);
+        } else if (t === 'video') {
           u.set('call', invCode);
           if (from) u.set('from', from);
         } else {
@@ -2785,12 +3166,15 @@
         $('#scannerBox')?.classList.remove('is-scanning');
         const btn = $('#startScanBtn'); if (btn) btn.textContent = 'Start Camera Scanner';
       }
-      function promptJoinCall(code, from = 'Friend') {
+      function promptJoinCall(code, from = 'Friend', mode = 'bump') {
         const lobby = $('#callLobby');
-        $('#lobbyCodeBadge').textContent = code.toUpperCase();
-        $('#lobbyTitle').textContent = `Join ${from}'s live video call?`;
-        $('#lobbySub').textContent = `Tap below to allow camera & mic and connect directly to ${from} on WebRTC.`;
-        $('#lobbyJoinBtn').onclick = () => joinLiveCall(code, from);
+        $('#lobbyCodeBadge').textContent = mode === 'study' ? `STUDY · ${code.toUpperCase()}` : code.toUpperCase();
+        $('#lobbyTitle').textContent = mode === 'study' ? `Join ${from}'s Study Desk?` : `Join ${from}'s live video call?`;
+        $('#lobbySub').textContent = mode === 'study'
+          ? `Mics start muted with a live synced 25/5 Pomodoro timer.`
+          : `Tap below to allow camera & mic and connect directly to ${from} on WebRTC.`;
+        $('#lobbyJoinBtn').textContent = mode === 'study' ? 'Join Quiet Study Room' : 'Allow Camera & Join Call';
+        $('#lobbyJoinBtn').onclick = () => joinLiveCall(code, from, mode);
         $('#lobbyCancelBtn').onclick = () => lobby.classList.remove('is-open');
         lobby.classList.add('is-open');
       }
@@ -2798,16 +3182,19 @@
         const txt = (raw || '').trim();
         if (!txt) return false;
         stopScanner();
-        if (txt.includes('invite=') || txt.includes('call=')) {
+        if (txt.includes('invite=') || txt.includes('call=') || txt.includes('study=')) {
           try {
             const parsed = new URL(txt.startsWith('http') ? txt : `${location.origin}${location.pathname}?${txt.replace(/^\?/, '')}`);
             const from = parsed.searchParams.get('from') || 'Friend';
-            const code = parsed.searchParams.get('call') || parsed.searchParams.get('invite') || newCode();
+            const isStudy = parsed.searchParams.has('study');
+            const code = parsed.searchParams.get('study') || parsed.searchParams.get('call') || parsed.searchParams.get('invite') || newCode();
             const mode = parsed.searchParams.get('mode');
             addFriendEntry(from, code);
             closeM('inviteModal');
-            if (mode === 'video' || parsed.searchParams.has('call')) {
-              promptJoinCall(code, from);
+            if (isStudy) {
+              promptJoinCall(code, from, 'study');
+            } else if (mode === 'video' || parsed.searchParams.has('call')) {
+              promptJoinCall(code, from, 'bump');
             } else {
               showInviteBanner(parsed.searchParams);
             }
@@ -2962,9 +3349,12 @@
       $('#inlineCopyBtn').addEventListener('click', () => copyStr(makeUrl('video'), $('#inlineCopyBtn')));
       refreshInlineInvite();
       const sp = new URLSearchParams(location.search);
-      if (sp.get('call')) {
+      if (sp.get('study')) {
+        const c = sp.get('study'), f = sp.get('from') || 'Friend';
+        setTimeout(() => promptJoinCall(c, f, 'study'), 250);
+      } else if (sp.get('call')) {
         const c = sp.get('call'), f = sp.get('from') || 'Friend';
-        setTimeout(() => promptJoinCall(c, f), 250);
+        setTimeout(() => promptJoinCall(c, f, 'bump'), 250);
       } else if (sp.get('invite')) {
         setTimeout(() => showInviteBanner(sp), 450);
       }
