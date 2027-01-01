@@ -2686,6 +2686,7 @@
       <p id="vcMatchSub" style="margin:0;color:rgba(255,255,255,0.82);max-width:340px;">One second, matching your vibe</p>
       <div class="vc-waiting-qr" id="vcWaitQr" aria-label="Scan this QR on your friend's phone"></div>
       <span id="vcConnBadge" class="vc-pill" style="margin-top:12px;display:none;pointer-events:auto;">Connecting…</span>
+      <button type="button" class="btn btn--ghost btn--sm" id="vcSoloDemoBtn" style="margin-top:12px;display:none;pointer-events:auto;background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.28);">Preview UI solo (demo)</button>
     </div>
 
     <div class="vc-top">
@@ -2976,7 +2977,8 @@
           else if ($('#vcOverlay').classList.contains('is-open')) closeVC();
         }
         if (e.key === 'ArrowRight' && $('#vcOverlay').classList.contains('is-open') && document.activeElement.tagName !== 'INPUT') {
-          openVC(true);
+          if (randActive) startRandomMatch(randType, true);
+          else openVC(true);
         }
       });
 
@@ -3877,6 +3879,7 @@
         vcCamOff = true;
       }
       function teardownPeer() {
+        randPaired = false;
         peerCalls.forEach(c => { try { c.close(); } catch {} });
         peerConns.forEach(c => { try { c.close(); } catch {} });
         peerCalls.clear();
@@ -4272,8 +4275,232 @@
         });
       }
 
-      /* Demo solo preview (when just clicking Start Video without a 2nd device) */
+      /* ==================== REAL RANDOM 1-ON-1 MATCHMAKER (P2P Slot Pool) ==================== */
+      const RAND_SLOTS = 12;
+      let randActive = false;
+      let randPaired = false;
+      let randType = 'video'; // 'video' | 'text'
+      let randClaimedSlot = null;
+
+      async function startRandomMatch(type = 'video', isNext = false) {
+        if (typeof Peer !== 'function') {
+          toast('PeerJS not loaded — check internet connection');
+          return;
+        }
+        clearInterval(vcIv); vcIv = null;
+        teardownPeer();
+        setVcMode('bump');
+        randActive = true;
+        randPaired = false;
+        randType = type;
+        isRealCall = true;
+        isHostRole = false;
+        updateRoleBadge();
+
+        const ov = $('#vcOverlay');
+        ov.classList.add('is-open', 'is-matching');
+        ov.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        $('#vcWaitQr').classList.remove('is-shown');
+        $('#vcSoloDemoBtn').style.display = 'inline-flex';
+        $('#vcTopBrand').textContent = type === 'text' ? 'random text' : 'random video';
+        $('#vcVibe').textContent = interestText();
+        $('#vcSkips').textContent = '∞ Free skips';
+        $('#vcMatchTitle').textContent = isNext ? 'Finding someone new…' : 'Finding a real person…';
+        $('#vcMatchSub').textContent = type === 'text'
+          ? 'Open Zing on another phone and tap Text to connect live!'
+          : 'Open Zing on another phone and tap Video to connect live!';
+        $('#vcName').textContent = 'Stranger';
+        $('#vcMeta').textContent = `Live random ${type} match`;
+        $('#vcMsgs').innerHTML = '';
+        setConnStatus('Checking live queue…');
+
+        // Camera+mic ONLY for Video mode (Text mode never asks for camera!)
+        let local = null;
+        if (type === 'video') {
+          try {
+            local = await requestMedia(true);
+            attachLocalStream(local);
+          } catch {
+            toast('Allow camera & mic for random Video — or tap Text!');
+            $('#vcMatchTitle').textContent = 'Camera blocked';
+            $('#vcMatchSub').textContent = 'Allow camera access in your browser bar, or switch to Text chat.';
+            return;
+          }
+        } else {
+          stopAllMedia();
+          $('#vcChat').classList.remove('is-hidden');
+        }
+
+        const slotPrefix = `zing-live-rand-${type}-s`;
+        const myName = ($('#invName')?.value || 'Stranger').trim();
+
+        const probePeer = new Peer(undefined, {
+          debug: 0,
+          config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
+        });
+        peer = probePeer;
+
+        let matched = false;
+        let slotIdx = 0;
+        let activeProbeTimer = null;
+        let probeAdvance = null;
+
+        function tryClaimSlot(idx) {
+          if (!randActive) return;
+          clearTimeout(activeProbeTimer); activeProbeTimer = null;
+          if (idx >= RAND_SLOTS) {
+            setConnStatus('All slots busy — tap Next to retry');
+            return;
+          }
+          try { probePeer.destroy(); } catch {}
+          const slotId = `${slotPrefix}${idx}`;
+          randClaimedSlot = idx;
+          setConnStatus(`Waiting in queue #${idx + 1}…`);
+
+          const waitPeer = new Peer(slotId, {
+            debug: 0,
+            config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
+          });
+          peer = waitPeer;
+
+          waitPeer.on('open', () => {
+            $('#vcMatchTitle').textContent = 'Waiting for a real person…';
+            $('#vcMatchSub').textContent = `Live in random ${type} queue — anyone else tapping ${type === 'text' ? 'Text' : 'Video'} right now connects straight to you!`;
+            setConnStatus('LIVE · Waiting for stranger');
+          });
+
+          waitPeer.on('connection', conn => {
+            conn.on('data', payload => {
+              if (!payload) return;
+              if (payload.type === 'random:probe') {
+                if (randPaired || !randActive) {
+                  try { conn.send({ type: 'random:busy' }); setTimeout(() => conn.close(), 120); } catch {}
+                } else {
+                  randPaired = true;
+                  $('#vcSoloDemoBtn').style.display = 'none';
+                  bindDataConn(conn);
+                  try {
+                    conn.send({ type: 'random:accepted', name: myName, interests });
+                  } catch {}
+                  if (type === 'text') {
+                    ov.classList.remove('is-matching');
+                    $('#vcChat').classList.remove('is-hidden');
+                    appendVcMsg('Connected to a real stranger! Say hi.', false);
+                    setConnStatus('LIVE · Text Chat');
+                    if (!vcIv) {
+                      vcSec = 0; $('#vcTimer').textContent = '00:00';
+                      vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+                    }
+                    toast('Matched with a real stranger!');
+                  }
+                }
+              }
+            });
+          });
+
+          waitPeer.on('call', call => {
+            if (type !== 'video') { try { call.close(); } catch {} return; }
+            if (randPaired && peerCalls.size > 0 && !peerCalls.has(call.peer)) {
+              try { call.close(); } catch {}
+              return;
+            }
+            randPaired = true;
+            $('#vcSoloDemoBtn').style.display = 'none';
+            if (vcStream) call.answer(vcStream);
+            else call.answer();
+            bindMediaCall(call, 'Stranger');
+          });
+
+          waitPeer.on('error', err => {
+            if (err.type === 'unavailable-id') {
+              tryClaimSlot(idx + 1);
+            } else {
+              console.warn('Random wait error:', err);
+            }
+          });
+        }
+
+        function probeNextSlot() {
+          if (!randActive || matched) return;
+          clearTimeout(activeProbeTimer); activeProbeTimer = null;
+          if (slotIdx >= 6) {
+            tryClaimSlot(0);
+            return;
+          }
+          const targetId = `${slotPrefix}${slotIdx}`;
+          slotIdx += 1;
+          let settled = false;
+          const advance = () => {
+            if (settled || matched || !randActive) return;
+            settled = true;
+            clearTimeout(activeProbeTimer); activeProbeTimer = null;
+            probeNextSlot();
+          };
+          probeAdvance = advance;
+          activeProbeTimer = setTimeout(advance, 650);
+
+          let conn;
+          try {
+            conn = probePeer.connect(targetId, { reliable: true });
+          } catch {
+            advance();
+            return;
+          }
+
+          conn.on('open', () => {
+            try { conn.send({ type: 'random:probe', name: myName, interests }); } catch {}
+          });
+
+          conn.on('data', payload => {
+            if (!payload || settled || matched || !randActive) return;
+            if (payload.type === 'random:busy') {
+              try { conn.close(); } catch {}
+              advance();
+            } else if (payload.type === 'random:accepted') {
+              settled = true; matched = true; randPaired = true;
+              clearTimeout(activeProbeTimer); activeProbeTimer = null;
+              $('#vcSoloDemoBtn').style.display = 'none';
+              bindDataConn(conn);
+              const shared = (payload.interests || []).filter(t => interests.includes(t));
+              if (shared.length) appendVcMsg(`You both like ${shared.join(' & ')}. Say hi!`, false);
+              else appendVcMsg('Connected to a real stranger! Say hi.', false);
+
+              if (type === 'video' && local) {
+                const call = probePeer.call(targetId, local);
+                bindMediaCall(call, payload.name || 'Stranger');
+                setConnStatus('Linking cameras…');
+              } else {
+                ov.classList.remove('is-matching');
+                $('#vcChat').classList.remove('is-hidden');
+                setConnStatus('LIVE · Text Chat');
+                if (!vcIv) {
+                  vcSec = 0; $('#vcTimer').textContent = '00:00';
+                  vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+                }
+              }
+              toast('Matched with a real stranger!');
+            }
+          });
+
+          conn.on('error', advance);
+        }
+
+        probePeer.on('open', () => {
+          setConnStatus('Searching for someone live…');
+          probeNextSlot();
+        });
+        probePeer.on('error', err => {
+          if (err.type === 'peer-unavailable' && !matched && randActive) {
+            probeAdvance?.();
+          }
+        });
+      }
+
+      /* Demo solo preview (ONLY when explicitly clicked from waiting screen) */
       function openVC(isSkip = false) {
+        randActive = false;
+        $('#vcSoloDemoBtn').style.display = 'none';
         teardownPeer();
         setVcMode('bump');
         isRealCall = false;
@@ -4328,17 +4555,18 @@
         document.body.style.overflow = '';
       }
 
-      $('#heroVideoBtn').addEventListener('click', () => openVC(false));
+      $('#vcSoloDemoBtn').addEventListener('click', () => openVC(false));
+      $('#heroVideoBtn').addEventListener('click', () => startRandomMatch('video', false));
       $('#navVideoBtn').addEventListener('click', () => openInvite('video', 'share'));
       $('#hostStartBtn').addEventListener('click', () => startHostSession(false, invTarget === 'study' ? 'study' : (invTarget === 'music' ? 'music' : 'bump')));
       $('#hostStudyRoomBtn').addEventListener('click', () => startHostSession(false, 'study'));
       $('#hostMusicRoomBtn').addEventListener('click', () => startHostSession(false, 'music'));
-      $('#moodVideo').addEventListener('click', () => openVC(false));
-      $('#heroChatBtn').addEventListener('click', () => { openVC(false); $('#vcChat').classList.remove('is-hidden'); $('#vcInput').focus(); });
+      $('#moodVideo').addEventListener('click', () => startRandomMatch('video', false));
+      $('#heroChatBtn').addEventListener('click', () => startRandomMatch('text', false));
       $('#moodStudy').addEventListener('click', () => startHostSession(false, 'study'));
       $('#moodMusic').addEventListener('click', () => startHostSession(false, 'music'));
-      $('#vcClose').addEventListener('click', () => { clearInterval(vcPomoIv); vcPomoIv = null; vcPomoRunning = false; closeVC(); });
-      $('#vcNext').addEventListener('click', () => (vcMode === 'study' || vcMode === 'music') ? openInvite(vcMode, 'share') : (isRealCall ? startHostSession(false, 'bump') : openVC(true)));
+      $('#vcClose').addEventListener('click', () => { randActive = false; randPaired = false; $('#vcSoloDemoBtn').style.display = 'none'; clearInterval(vcPomoIv); vcPomoIv = null; vcPomoRunning = false; closeVC(); });
+      $('#vcNext').addEventListener('click', () => (vcMode === 'study' || vcMode === 'music') ? openInvite(vcMode, 'share') : (randActive ? startRandomMatch(randType, true) : (isRealCall ? startHostSession(false, 'bump') : openVC(true))));
       $('#vcCam').addEventListener('click', toggleCam);
       $('#vcFlip').addEventListener('click', flipCamera);
       $('#vcMic').addEventListener('click', e => {
