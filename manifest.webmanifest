@@ -1,7 +1,7 @@
 {
   "name": "Zing — Live Video, Study & Music Rooms",
   "short_name": "Zing",
-  "description": "Free full-screen live video & text chat with Study Pomodoro desks, Music Jam rooms powered by Spotify, QR friend codes, and unlimited reactions.",
+  "description": "Free full-screen live video & text chat with Study Pomodoro desks, Music Jam rooms powered by Spotify, QR friend codes, and live Spark bursts.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFF7EB",

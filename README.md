@@ -4,7 +4,7 @@
 
 **Talk to strangers. Make it fun.**
 
-Full-screen live video & text chat, paired with **Study / Music / Chill rooms**, **unlimited free reactions**, **scannable QR friend codes**, and a **built-in camera QR scanner** — zero signup, zero paywalls, zero build step.
+Full-screen live video & text chat, paired with **Study Pomodoro desks**, a **Music & Live Jam Lounge** powered by Spotify's IFrame API, **scannable QR friend codes**, and a **built-in camera QR scanner** — zero signup, zero paywalls, zero build step.
 
 <p>
   <a href="https://sam-bot-dev.github.io/zing-web/">
@@ -33,12 +33,17 @@ Random video chat apps are fun for a quick spark, but awkward and empty when you
 - **Calm Study Pomodoro Room (`25/5`)** — Distinct dark forest focus theme with synced `25/5` timer, chime, synced study goals, and mic muted by default.
 - **Instant Full-Screen Random Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and match live with `∞` free skips.
 - **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + `jsQR` for Safari/iPhone & Chrome), shareable `?call=` / `?study=` / `?music=` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
-- **Unlimited Free Reactions & PWA Ready** — Physics-based canvas particle bursts (`Spark`, `Matcha`, `Heart`, `Vinyl`, `Lantern`, `Crown`), Open Graph / Twitter preview cards, and a `manifest.webmanifest` so friends can add Zing to their Home Screen.
+- **Instant Spark Bursts & PWA Ready** — Fire live **Spark** particle bursts inside calls, share rich Open Graph / Twitter preview cards, and install Zing to your Home Screen via `manifest.webmanifest`.
 - **Safety Built In** — One-tap exit, keyboard shortcuts (`→` for next, `Esc` to close), and a 2-tap **Block & Report** modal always reachable on top of every call.
 
 ---
 
 ## Preview
+
+<p align="center">
+  <img src="screenshots/music-room.jpg" alt="Music & Live Jam Lounge with frosted-glass Spotify IFrame API player" width="100%" />
+  <br /><sub><b>Music &amp; Live Jam Lounge</b> — frosted-glass Spotify deck, live waveform scrubber, Open Jam &amp; Hi-Fi Mic controls</sub>
+</p>
 
 <table>
   <tr>
