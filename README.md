@@ -4,7 +4,7 @@
 
 **Talk to strangers. Make it fun.**
 
-Omegle-style full-screen video & text chat, upgraded with **Study / Music / Chill rooms**, **unlimited free reactions**, **scannable QR friend codes**, and a **built-in camera QR scanner** — zero signup, zero paywalls, zero build step.
+Full-screen live video & text chat, paired with **Study / Music / Chill rooms**, **unlimited free reactions**, **scannable QR friend codes**, and a **built-in camera QR scanner** — zero signup, zero paywalls, zero build step.
 
 <p>
   <a href="https://sam-bot-dev.github.io/zing-web/">
@@ -17,7 +17,7 @@ Omegle-style full-screen video & text chat, upgraded with **Study / Music / Chil
 <br />
 
 <a href="https://sam-bot-dev.github.io/zing-web/">
-  <img src="screenshots/hero.jpg" alt="Zing homepage preview — Sunny Arcade UI with Omegle-style interest tags and swipeable hangout deck" width="100%" />
+  <img src="screenshots/hero.jpg" alt="Zing homepage preview — Sunny Arcade UI with interest tags and swipeable hangout deck" width="100%" />
 </a>
 
 </div>
@@ -29,7 +29,7 @@ Omegle-style full-screen video & text chat, upgraded with **Study / Music / Chil
 Random video chat apps are fun for a quick spark, but awkward and empty when you want to stay. **Zing** pairs instant 1-on-1 discovery with cozy repeat rooms and effortless friend-adding in one bold, playful interface.
 
 - **Real 2-Device Live Video Calling (WebRTC / PeerJS)** — Host a room on your laptop, scan the QR on your phone, allow camera & mic, and connect live peer-to-peer with synced video, audio, live text chat, camera flip, and Spark reactions!
-- **Instant Omegle-Style Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and jump straight into full-screen mode with `∞` free skips.
+- **Instant Full-Screen Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and jump straight into full-screen mode with `∞` free skips.
 - **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + `jsQR` for Safari/iPhone & Chrome), shareable `?call=ZING-XXXX` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
 - **Unlimited Free Reactions** — Fire physics-based canvas particle bursts (`Spark`, `Matcha`, `Heart`, `Vinyl`, `Lantern`, `Crown`) over rooms and active calls.
 - **Safety Built In** — One-tap exit, keyboard shortcuts (`→` for next, `Esc` to close), and a 2-tap **Block & Report** modal always reachable on top of every call.
@@ -41,7 +41,7 @@ Random video chat apps are fun for a quick spark, but awkward and empty when you
 <table>
   <tr>
     <td width="58%" align="center">
-      <img src="screenshots/vc-call.jpg" alt="Full-screen Omegle-style Video Call overlay" width="100%" />
+      <img src="screenshots/vc-call.jpg" alt="Full-screen Video Call overlay" width="100%" />
       <br /><sub><b>Full-Screen Video Call</b> — live selfie PiP, frosted chat, icebreakers &amp; dock</sub>
     </td>
     <td width="42%" align="center">

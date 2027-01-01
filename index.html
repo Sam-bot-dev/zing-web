@@ -474,7 +474,7 @@
       transition: transform 0.2s var(--ease-pop), background-color 0.2s, color 0.2s;
     }
     .deck-btn:hover { transform: scale(1.12); background: var(--card-2); }
-    /* Classic Omegle-style Interest Input Box */
+    /* Interest Input Box */
     .interest-box {
       margin-top: 22px;
       padding: 10px;
@@ -983,7 +983,7 @@
     .mood-card h3 { font-family: var(--font-display); font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.025em; }
     .mood-card p { margin: 0; font-size: 14px; opacity: 0.9; font-weight: 500; }
 
-    /* ==================== FULL-SCREEN OMEGLE VC ==================== */
+    /* ==================== FULL-SCREEN LIVE VC ==================== */
     .vc-overlay {
       position: fixed;
       inset: 0;
@@ -2353,10 +2353,10 @@
           </h1>
 
           <p class="hero-p">
-            Omegle-style full-screen video and text chat — upgraded with shared Study, Music &amp; Chill rooms and instant invite links for your friends.
+            Full-screen live video and text chat — paired with shared Study, Music &amp; Chill rooms and instant invite links for your friends.
           </p>
 
-          <!-- Classic Omegle-inspired Interest Matcher -->
+          <!-- Interest Matcher -->
           <div class="interest-box">
             <div class="interest-label">
               <span>What do you wanna talk about?</span>
@@ -2672,7 +2672,7 @@
     </div>
   </footer>
 
-  <!-- ==================== FULL-SCREEN OMEGLE VC ==================== -->
+  <!-- ==================== FULL-SCREEN LIVE VC ==================== -->
   <div class="vc-overlay" id="vcOverlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="vc-remote">
       <div class="vc-video-grid" id="vcVideoGrid" data-count="0"></div>
@@ -2980,7 +2980,7 @@
         }
       });
 
-      /* ---------------- Omegle-style Interests ---------------- */
+      /* ---------------- Interests ---------------- */
       let interests = ['music', 'late night'];
       function renderInterests() {
         const box = $('#interestChips');
@@ -3233,7 +3233,7 @@
         toast(`Tossed a free ${g}!`);
       }));
 
-      /* ---------------- Full-screen Omegle VC ---------------- */
+      /* ---------------- Full-screen Live VC ---------------- */
       const profiles = [
         { name: 'Ananya, 22', meta: 'Bengaluru · design & lo-fi', img: 'assets/bump-video.jpg', hi: 'Hey! Taking a quick break from sketches — how’s your day?', rep: ['Ooh nice! Ever try the vinyl lounge here?', 'Love meeting random chill people here haha'] },
         { name: 'Kenji, 24', meta: 'Tokyo · iced matcha & indie', img: 'assets/bump-coffee.jpg', hi: 'Yo! Just grabbed coffee. Got a good song rec?', rep: ['Instant respect! Drop it in the music queue.', 'Nice chatting, sending a Spark!'] },
