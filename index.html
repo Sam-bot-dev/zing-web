@@ -579,6 +579,349 @@
     @keyframes mq { to { transform: translateX(-50%); } }
     .marquee-item { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 
+    /* ==================== CINEMATIC FROSTED GLASS VIBE PLAYER ==================== */
+    .vp-section {
+      padding: 20px 0 46px;
+      scroll-margin-top: 82px;
+    }
+    .vp-shell {
+      position: relative;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #140905;
+      color: #FFFFFF;
+      border: 2.5px solid #171326;
+      box-shadow: 7px 7px 0 #171326, 0 36px 80px rgba(23, 19, 38, 0.24);
+      padding: clamp(20px, 3.2vw, 34px);
+      isolation: isolate;
+    }
+    .vp-ambient {
+      position: absolute;
+      inset: -16%;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(80px) saturate(2.15) brightness(0.62);
+      transform: scale(1.16);
+      transition: background-image 0.65s ease, opacity 0.55s ease;
+      pointer-events: none;
+    }
+    .vp-shell::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 72% 64% at 24% 38%, rgba(255, 110, 38, 0.28), transparent 72%),
+        radial-gradient(ellipse 56% 52% at 86% 78%, rgba(255, 148, 66, 0.14), transparent 70%),
+        linear-gradient(135deg, rgba(18, 9, 5, 0.30) 0%, rgba(10, 7, 6, 0.58) 100%);
+      pointer-events: none;
+    }
+    .vp-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      min-width: 0;
+    }
+    .vp-inner > * { min-width: 0; }
+    .vp-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      min-width: 0;
+    }
+    @media (min-width: 820px) {
+      .vp-main {
+        grid-template-columns: minmax(260px, 0.44fr) minmax(0, 0.56fr);
+        gap: 34px;
+      }
+    }
+    .vp-cover-wrap {
+      position: relative;
+      width: min(100%, 272px);
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #1C100B;
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .vp-cover-wrap.has-embed {
+      width: 100%;
+      aspect-ratio: auto;
+      height: 152px;
+    }
+    @media (min-width: 820px) {
+      .vp-cover-wrap {
+        width: 100%;
+        margin: 0;
+      }
+      .vp-cover-wrap.has-embed {
+        aspect-ratio: 1 / 1;
+        height: auto;
+      }
+    }
+    .vp-cover-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s ease, opacity 0.35s ease;
+    }
+    .vp-shell.is-playing .vp-cover-wrap img {
+      transform: scale(1.04);
+    }
+    .vp-official-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+      background: #0F0907;
+    }
+    .vp-cover-wrap.has-embed .vp-official-frame { display: block; }
+    .vp-cover-wrap.has-embed img { display: none; }
+    .vp-cover-badge {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(12, 9, 8, 0.62);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      border-radius: var(--pill);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .vp-cover-badge:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    .vp-cover-wrap.has-embed .vp-cover-badge { background: rgba(255, 77, 109, 0.85); }
+
+    .vp-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .vp-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+    .vp-icon-plain {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 6px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, transform 0.2s var(--ease-pop), background-color 0.2s;
+    }
+    .vp-icon-plain:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.12); transform: scale(1.1); }
+    .vp-icon-plain.is-active { color: #FF5D7A; }
+    .vp-icon-plain.is-toggle-on { color: #FFD166; }
+
+    .vp-title {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4.2vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      margin: 0;
+      color: #FFFFFF;
+    }
+    .vp-artist {
+      font-size: clamp(15px, 1.4vw, 18px);
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 500;
+      margin: 4px 0 0;
+    }
+
+    /* Interactive Bar Waveform Scrubber */
+    .vp-wave {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 54px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      padding: 4px 0;
+    }
+    .vp-bar {
+      flex: 1;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.26);
+      transition: background-color 0.14s, transform 0.25s;
+      min-height: 6px;
+    }
+    .vp-bar.is-played { background: #FFFFFF; }
+    .vp-bar.is-head {
+      background: #FFFFFF;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+      transform: scaleY(1.14);
+    }
+    .vp-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.68);
+      font-variant-numeric: tabular-nums;
+      margin-top: 6px;
+    }
+
+    /* Transport Controls */
+    .vp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 28px);
+      margin-top: 2px;
+    }
+    .vp-play {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 0;
+      background: #FFFFFF;
+      color: #140905;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s var(--ease-pop), box-shadow 0.2s;
+    }
+    .vp-play:hover { transform: scale(1.08); box-shadow: 0 18px 42px rgba(255, 255, 255, 0.24); }
+    .vp-play:active { transform: scale(0.95); }
+
+    /* Volume Slider */
+    .vp-vol-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+    .vp-vol {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #FFFFFF var(--vol, 72%), rgba(255,255,255,0.22) var(--vol, 72%));
+      cursor: pointer;
+    }
+    .vp-vol::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+
+    /* Up Next Pill Thumbnail Strip */
+    .vp-upnext-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.70);
+      margin-bottom: 10px;
+    }
+    .vp-strip {
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .vp-strip::-webkit-scrollbar { display: none; }
+    .vp-thumb {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      background: #1C100B;
+      cursor: pointer;
+      opacity: 0.62;
+      transition: transform 0.25s var(--ease-pop), opacity 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .vp-thumb:hover { opacity: 0.92; transform: translateY(-2px); }
+    .vp-thumb.is-active {
+      opacity: 1;
+      border-color: rgba(255, 255, 255, 0.92);
+      transform: scale(1.06);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+    .vp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (min-width: 820px) {
+      .vp-strip { gap: 14px; padding: 14px 16px; }
+      .vp-thumb {
+        flex: 0 0 calc((100% - 7 * 14px) / 8);
+        min-width: 88px;
+        width: auto;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        border-radius: 22px;
+      }
+    }
+    @media (max-width: 819px) {
+      .vp-shell { border-radius: 28px; padding: 18px 16px 20px; }
+      .vp-inner { gap: 18px; }
+      .vp-main { gap: 16px; }
+      .vp-right { gap: 12px; }
+      .vp-title { font-size: 28px; }
+      .vp-play { width: 60px; height: 60px; }
+      .vp-wave { height: 44px; gap: 3px; }
+      .vp-thumb { width: 60px; height: 60px; border-radius: 15px; }
+      .vp-strip { gap: 9px; padding: 9px 11px; border-radius: 22px; }
+    }
+    .vp-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .vp-add-input {
+      flex: 1;
+      min-width: 190px;
+      border-radius: var(--pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+    .vp-add-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+
     /* ==================== BENTO PLAYGROUND ==================== */
     .section { padding: 34px 0 44px; scroll-margin-top: 82px; }
     [id] { scroll-margin-top: 82px; }
@@ -2325,6 +2668,7 @@
 
       <ul class="nav-links">
         <li><a href="#rooms">Rooms</a></li>
+        <li><a href="#vibe-player">Music</a></li>
         <li><a href="#reactions">Reactions</a></li>
         <li><a href="#moods">Moods</a></li>
         <li><a href="#safety">Safety</a></li>
@@ -2533,6 +2877,89 @@
       </div>
     </section>
 
+    <!-- ==================== CRAZY GLASSMORPHIC VIBE PLAYER ==================== -->
+    <section class="vp-section" id="vibe-player">
+      <div class="wrap">
+        <div class="vp-shell" id="vpShell">
+          <div class="vp-ambient" id="vpAmbient" style="background-image:url('assets/room-music-2.jpg');"></div>
+          <div class="vp-inner">
+            <div class="vp-main">
+              <div class="vp-cover-wrap" id="vpCoverWrap">
+                <img id="vpCoverImg" src="assets/room-music-2.jpg" alt="Album art" />
+                <iframe id="vpEmbedFrame" class="vp-official-frame" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Official track stream"></iframe>
+                <button type="button" class="vp-cover-badge" id="vpStreamToggleBtn">Play official on Spotify</button>
+              </div>
+
+              <div class="vp-right">
+                <div class="vp-top-meta">
+                  <span id="vpTag">Now playing · Trending Vibes</span>
+                  <div style="display:flex;align-items:center;gap:4px;">
+                    <button type="button" class="vp-icon-plain" id="vpLikeBtn" aria-label="Favorite track" title="Like">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button type="button" class="vp-icon-plain" id="vpJamSyncBtn" aria-label="Open Jam Lounge" title="Vibe together in Jam Lounge">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <h2 class="vp-title" id="vpTitle">Blinding Lights</h2>
+                  <p class="vp-artist" id="vpArtist">The Weeknd · Trending English</p>
+                </div>
+
+                <div>
+                  <div class="vp-wave" id="vpWave" role="slider" aria-label="Track progress" tabindex="0"></div>
+                  <div class="vp-times">
+                    <span id="vpCurTime">0:00</span>
+                    <span id="vpRemTime">-3:20</span>
+                  </div>
+                </div>
+
+                <div class="vp-controls">
+                  <button type="button" class="vp-icon-plain" id="vpShuffleBtn" aria-label="Shuffle" title="Shuffle">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                  </button>
+                  <button type="button" class="vp-icon-plain" id="vpPrevBtn" aria-label="Previous track" title="Previous">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                  </button>
+                  <button type="button" class="vp-play" id="vpPlayBtn" aria-label="Play or pause">
+                    <svg id="vpPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <button type="button" class="vp-icon-plain" id="vpNextBtn" aria-label="Next track" title="Next">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                  </button>
+                  <button type="button" class="vp-icon-plain" id="vpRepeatBtn" aria-label="Repeat" title="Repeat">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  </button>
+                </div>
+
+                <div class="vp-vol-row">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
+                  <input type="range" class="vp-vol" id="vpVol" min="0" max="100" value="72" aria-label="Volume" />
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="vp-upnext-head">
+                <span>Up next</span>
+                <span id="vpQueueSummary">8 tracks · 29 min</span>
+              </div>
+              <div class="vp-strip" id="vpStrip" aria-label="Up next trending tracks"></div>
+            </div>
+
+            <form class="vp-add-row" id="vpAddForm">
+              <input type="text" class="vp-add-input" id="vpAddInput" placeholder="Paste any Spotify or YouTube song link to vibe together…" />
+              <button type="submit" class="btn btn--secondary btn--sm">Add to Up Next</button>
+              <button type="button" class="btn btn--primary btn--sm" id="vpHostRoomBtn">Host Jam Room →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== BENTO: FREE REACTIONS + INVITE & SAFETY ==================== -->
     <section class="section" id="reactions">
       <div class="wrap bento-2">
@@ -2663,6 +3090,7 @@
       </div>
       <div class="footer-links">
         <a href="#rooms">Rooms</a>
+        <a href="#vibe-player">Music</a>
         <a href="#reactions">Reactions</a>
         <a href="#safety">Safety</a>
         <button type="button" data-policy="rules">House Rules</button>
@@ -3188,6 +3616,305 @@
         dirRooms.unshift({ type, name, count: 1, img: map[type], host: 'You' }); if (dirRooms.length > 3) dirRooms.pop();
         renderDir(); setRoom(type, name, map[type]); closeM('createModal'); $('#newName').value = ''; toast(`Created "${name}"`);
       });
+
+      /* ==================== CRAZY GLASSMORPHIC VIBE PLAYER ==================== */
+      const vpTracks = [
+        {
+          title: 'Blinding Lights',
+          artist: 'The Weeknd · Trending English',
+          tag: 'Late Drive · Trending',
+          dur: 200,
+          cover: 'assets/room-music-2.jpg',
+          spotifyId: '0VjIjW4GlUZAMYd2vXMi3b',
+          chords: [[293.7,349.2,440,523.3],[220,261.6,329.6,392],[261.6,329.6,392,493.9],[196,246.9,293.7,392]],
+          bpm: 112
+        },
+        {
+          title: 'BIRDS OF A FEATHER',
+          artist: 'Billie Eilish · Viral Pop',
+          tag: 'Warm Pop · Viral',
+          dur: 210,
+          cover: 'assets/room-music-1.jpg',
+          spotifyId: '6dOtVTDdiauQNBQEDOtlAB',
+          chords: [[293.7,370,440,554.4],[246.9,293.7,370,440],[196,246.9,293.7,370],[220,277.2,329.6,415.3]],
+          bpm: 105
+        },
+        {
+          title: '505',
+          artist: 'Arctic Monkeys · Midnight Classic',
+          tag: 'Indie Rock · 2am',
+          dur: 253,
+          cover: 'assets/room-chill-2.jpg',
+          spotifyId: '58ge6dfP91o9oXMzq3XkIS',
+          chords: [[293.7,349.2,440,523.3],[329.6,392,493.9,587.3],[293.7,349.2,440,523.3],[329.6,392,493.9,587.3]],
+          bpm: 88
+        },
+        {
+          title: 'Pink + White',
+          artist: 'Frank Ocean · Golden Hour',
+          tag: 'R&B · Sunset',
+          dur: 184,
+          cover: 'assets/room-chill-1.jpg',
+          spotifyId: '3xKsf9qdS1CyvXSMEid6g8',
+          chords: [[220,277.2,329.6,415.3],[196,246.9,293.7,370],[164.8,207.7,246.9,311.1],[185,220,277.2,329.6]],
+          bpm: 82
+        },
+        {
+          title: 'The Less I Know The Better',
+          artist: 'Tame Impala · Psych Pop',
+          tag: 'Groove · Night Ride',
+          dur: 216,
+          cover: 'assets/bump-coffee.jpg',
+          spotifyId: '6K4t31amVTZDgR3sKmwUJJ',
+          chords: [[261.6,311.1,392,466.2],[233.1,293.7,349.2,440],[207.7,261.6,311.1,392],[233.1,293.7,349.2,440]],
+          bpm: 117
+        },
+        {
+          title: 'Espresso',
+          artist: 'Sabrina Carpenter · Pop Anthem',
+          tag: 'Good Energy · Trending',
+          dur: 175,
+          cover: 'assets/bump-video.jpg',
+          spotifyId: '2qSkIjg1o9h3YT9RAgYN75',
+          chords: [[293.7,349.2,440,523.3],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]],
+          bpm: 104
+        },
+        {
+          title: 'Summertime Sadness',
+          artist: 'Lana Del Rey · Dream Pop',
+          tag: 'Dreamy · Slow Vibe',
+          dur: 265,
+          cover: 'assets/room-study-2.jpg',
+          spotifyId: '2dBwB667LHQkLhdYlwLUZK',
+          chords: [[277.2,329.6,415.3,493.9],[220,277.2,329.6,415.3],[185,220,277.2,329.6],[246.9,293.7,370,440]],
+          bpm: 84
+        },
+        {
+          title: 'Glimpse of Us',
+          artist: 'Joji · Late Night Piano',
+          tag: 'Chill · Quiet Hours',
+          dur: 233,
+          cover: 'assets/room-study-1.jpg',
+          spotifyId: '6xGruZOHLs39ZbVccQTuPZ',
+          chords: [[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]],
+          bpm: 74
+        }
+      ];
+
+      let vpIdx = 0, vpPos = 0, vpPlaying = false, vpTickIv = null, vpAudioIv = null;
+      let vpAudioCtx = null, vpGain = null, vpVol = 0.72, vpShuffle = false, vpRepeat = false, vpLiked = new Set();
+      let vpEmbedOn = false;
+      const VP_BARS = 52;
+
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+      function vpBarHeights(seed) {
+        return Array.from({ length: VP_BARS }, (_, i) => {
+          const w = Math.sin(i * 0.42 + seed * 1.7) * 0.35 + Math.cos(i * 0.87 + seed * 0.9) * 0.3 + 0.55;
+          return Math.max(18, Math.min(96, Math.round(w * 92)));
+        });
+      }
+      function drawVpWave() {
+        const box = $('#vpWave');
+        if (!box) return;
+        const tr = vpTracks[vpIdx];
+        const heights = vpBarHeights(vpIdx + 1);
+        const pct = tr.dur ? (vpPos / tr.dur) : 0;
+        const head = Math.min(VP_BARS - 1, Math.floor(pct * VP_BARS));
+        if (box.children.length !== VP_BARS) {
+          box.innerHTML = heights.map((h, i) => `<span class="vp-bar" style="height:${h}%;" data-i="${i}"></span>`).join('');
+        } else {
+          heights.forEach((h, i) => { box.children[i].style.height = `${h}%`; });
+        }
+        [...box.children].forEach((b, i) => {
+          b.classList.toggle('is-played', i < head);
+          b.classList.toggle('is-head', i === head);
+        });
+        $('#vpCurTime').textContent = fmtMMSS(vpPos);
+        $('#vpRemTime').textContent = `-${fmtMMSS(Math.max(0, tr.dur - vpPos))}`;
+      }
+      function renderVpStrip() {
+        const strip = $('#vpStrip');
+        if (!strip) return;
+        const totalMin = Math.round(vpTracks.reduce((a, t) => a + t.dur, 0) / 60);
+        $('#vpQueueSummary').textContent = `${vpTracks.length} tracks · ${totalMin} min`;
+        strip.innerHTML = '';
+        vpTracks.forEach((t, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `vp-thumb ${i === vpIdx ? 'is-active' : ''}`;
+          b.title = `${t.title} — ${t.artist}`;
+          b.innerHTML = `<img src="${t.cover}" alt="${t.title}" />`;
+          b.addEventListener('click', () => loadVpTrack(i, true));
+          strip.appendChild(b);
+        });
+      }
+      function stopVpAudio() {
+        clearInterval(vpAudioIv); vpAudioIv = null;
+        clearInterval(vpTickIv); vpTickIv = null;
+        vpPlaying = false;
+        $('#vpShell').classList.remove('is-playing');
+        $('#vpPlayIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+      function startVpAudio() {
+        stopVpAudio();
+        const tr = vpTracks[vpIdx];
+        vpPlaying = true;
+        $('#vpShell').classList.add('is-playing');
+        $('#vpPlayIcon').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        // Smooth progress tick
+        vpTickIv = setInterval(() => {
+          vpPos += 1;
+          if (vpPos >= tr.dur) {
+            if (vpRepeat) vpPos = 0;
+            else { nextVpTrack(true); return; }
+          }
+          drawVpWave();
+        }, 1000);
+        // Built-in ambient synth vibe (only when official Spotify iframe isn't active)
+        if (!vpEmbedOn) {
+          try {
+            if (!vpAudioCtx) {
+              vpAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              vpGain = vpAudioCtx.createGain();
+              vpGain.gain.value = vpVol * 0.65;
+              vpGain.connect(vpAudioCtx.destination);
+            }
+            if (vpAudioCtx.state === 'suspended') vpAudioCtx.resume();
+            let step = 0;
+            const playBeat = () => {
+              if (!vpPlaying || vpEmbedOn || !vpAudioCtx) return;
+              const chord = tr.chords[step % tr.chords.length];
+              const now = vpAudioCtx.currentTime;
+              chord.forEach((f, idx) => {
+                const o = vpAudioCtx.createOscillator(), g = vpAudioCtx.createGain(), flt = vpAudioCtx.createBiquadFilter();
+                o.type = idx === 0 ? 'triangle' : 'sine';
+                o.frequency.value = f;
+                flt.type = 'lowpass'; flt.frequency.value = 1050;
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(idx === 0 ? 0.08 : 0.04, now + 0.14);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+                o.connect(flt); flt.connect(g); g.connect(vpGain);
+                o.start(now); o.stop(now + 2.3);
+              });
+              step += 1;
+            };
+            playBeat();
+            vpAudioIv = setInterval(playBeat, Math.round(60000 / tr.bpm) * 2.5);
+          } catch {}
+        }
+      }
+      function setVpEmbed(on) {
+        vpEmbedOn = on;
+        const wrap = $('#vpCoverWrap');
+        const frame = $('#vpEmbedFrame');
+        const btn = $('#vpStreamToggleBtn');
+        const tr = vpTracks[vpIdx];
+        if (on && (tr.embedUrl || tr.spotifyId)) {
+          stopVpAudio();
+          frame.src = tr.embedUrl || `https://open.spotify.com/embed/track/${tr.spotifyId}?utm_source=generator&theme=0`;
+          wrap.classList.add('has-embed');
+          btn.textContent = 'Show Album Art';
+        } else {
+          vpEmbedOn = false;
+          frame.src = '';
+          wrap.classList.remove('has-embed');
+          btn.textContent = tr.spotifyId ? 'Play official on Spotify' : 'Play official stream';
+        }
+      }
+      function loadVpTrack(idx, autoPlay = false) {
+        vpIdx = (idx + vpTracks.length) % vpTracks.length;
+        vpPos = 0;
+        const tr = vpTracks[vpIdx];
+        $('#vpTitle').textContent = tr.title;
+        $('#vpArtist').textContent = tr.artist;
+        $('#vpTag').textContent = `Now playing · ${tr.tag}`;
+        $('#vpCoverImg').src = tr.cover;
+        $('#vpAmbient').style.backgroundImage = `url('${tr.cover}')`;
+        $('#vpLikeBtn').classList.toggle('is-active', vpLiked.has(vpIdx));
+        $('#vpLikeBtn svg').setAttribute('fill', vpLiked.has(vpIdx) ? 'currentColor' : 'none');
+        if (vpEmbedOn) setVpEmbed(true);
+        else setVpEmbed(false);
+        renderVpStrip();
+        drawVpWave();
+        if (autoPlay && !vpEmbedOn) startVpAudio();
+      }
+      function nextVpTrack(autoPlay = vpPlaying) {
+        if (vpShuffle && vpTracks.length > 1) {
+          let r = vpIdx;
+          while (r === vpIdx) r = Math.floor(Math.random() * vpTracks.length);
+          loadVpTrack(r, autoPlay);
+        } else {
+          loadVpTrack(vpIdx + 1, autoPlay);
+        }
+      }
+      $('#vpPlayBtn').addEventListener('click', () => vpPlaying ? stopVpAudio() : startVpAudio());
+      $('#vpNextBtn').addEventListener('click', () => nextVpTrack(true));
+      $('#vpPrevBtn').addEventListener('click', () => loadVpTrack(vpIdx - 1, true));
+      $('#vpShuffleBtn').addEventListener('click', e => { vpShuffle = !vpShuffle; e.currentTarget.classList.toggle('is-toggle-on', vpShuffle); toast(vpShuffle ? 'Shuffle ON' : 'Shuffle OFF'); });
+      $('#vpRepeatBtn').addEventListener('click', e => { vpRepeat = !vpRepeat; e.currentTarget.classList.toggle('is-toggle-on', vpRepeat); toast(vpRepeat ? 'Repeat ON' : 'Repeat OFF'); });
+      $('#vpLikeBtn').addEventListener('click', () => {
+        if (vpLiked.has(vpIdx)) vpLiked.delete(vpIdx); else vpLiked.add(vpIdx);
+        const on = vpLiked.has(vpIdx);
+        $('#vpLikeBtn').classList.toggle('is-active', on);
+        $('#vpLikeBtn svg').setAttribute('fill', on ? 'currentColor' : 'none');
+        toast(on ? `Saved "${vpTracks[vpIdx].title}" to favorites` : 'Removed from favorites');
+      });
+      $('#vpVol').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        vpVol = v / 100;
+        e.target.style.setProperty('--vol', `${v}%`);
+        if (vpGain) vpGain.gain.value = vpVol * 0.65;
+      });
+      (() => {
+        const waveEl = $('#vpWave');
+        let dragging = false;
+        const seekAt = clientX => {
+          const r = waveEl.getBoundingClientRect();
+          const frac = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+          vpPos = Math.round(frac * vpTracks[vpIdx].dur);
+          drawVpWave();
+        };
+        waveEl.addEventListener('pointerdown', e => {
+          dragging = true;
+          waveEl.setPointerCapture?.(e.pointerId);
+          seekAt(e.clientX);
+        });
+        waveEl.addEventListener('pointermove', e => { if (dragging) seekAt(e.clientX); });
+        waveEl.addEventListener('pointerup', () => { dragging = false; });
+        waveEl.addEventListener('pointercancel', () => { dragging = false; });
+        waveEl.addEventListener('keydown', e => {
+          if (e.key === 'ArrowRight') { vpPos = Math.min(vpTracks[vpIdx].dur, vpPos + 5); drawVpWave(); }
+          if (e.key === 'ArrowLeft') { vpPos = Math.max(0, vpPos - 5); drawVpWave(); }
+        });
+      })();
+      $('#vpStreamToggleBtn').addEventListener('click', () => setVpEmbed(!vpEmbedOn));
+      $('#vpJamSyncBtn').addEventListener('click', () => startHostSession(false, 'music'));
+      $('#vpHostRoomBtn').addEventListener('click', () => startHostSession(false, 'music'));
+      $('#vpAddForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = $('#vpAddInput').value.trim(); if (!raw) return;
+        const emb = parseEmbedUrl(raw);
+        if (!emb) { toast('Paste a valid Spotify or YouTube song link!'); return; }
+        vpLiked = new Set([...vpLiked].map(i => i + 1));
+        vpTracks.unshift({
+          title: raw.includes('spotify') ? 'Spotify Track' : 'YouTube Track',
+          artist: 'Added by you · Synced vibe',
+          tag: 'Custom Link',
+          dur: 200,
+          cover: 'assets/room-chill-2.jpg',
+          embedUrl: emb,
+          chords: [[261.6,329.6,392,493.9]],
+          bpm: 90
+        });
+        $('#vpAddInput').value = '';
+        loadVpTrack(0, false);
+        setVpEmbed(true);
+        toast('Added to Up Next & playing!');
+      });
+      loadVpTrack(0, false);
 
       /* ---------------- Canvas Particles Helper ---------------- */
       function makeBurster(canvas) {
