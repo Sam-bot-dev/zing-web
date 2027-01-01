@@ -4332,31 +4332,26 @@
           $('#vcChat').classList.remove('is-hidden');
         }
 
-        const slotPrefix = `zing-live-rand-${type}-s`;
+        const slotPrefix = `zing-q-${type}-`;
         const myName = ($('#invName')?.value || 'Stranger').trim();
 
-        const probePeer = new Peer(undefined, {
-          debug: 0,
-          config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
-        });
-        peer = probePeer;
-
-        let matched = false;
-        let slotIdx = 0;
-        let activeProbeTimer = null;
-        let probeAdvance = null;
-
-        function tryClaimSlot(idx) {
-          if (!randActive) return;
-          clearTimeout(activeProbeTimer); activeProbeTimer = null;
+        /**
+         * Atomic Claim-or-Connect matchmaking:
+         * 1. Try to claim `slot[idx]` directly on PeerJS.
+         * 2. If open succeeds -> YOU are waiting in slot[idx] (zero wasted probing!).
+         * 3. If unavailable-id -> someone REAL is ALREADY in slot[idx]! Connect with generous 5s timeout.
+         *    - random:accepted -> instant 1-on-1 match!
+         *    - random:busy / dead -> advance cleanly to slot[idx + 1].
+         */
+        function enterSlot(idx) {
+          if (!randActive || randPaired) return;
           if (idx >= RAND_SLOTS) {
-            setConnStatus('All slots busy — tap Next to retry');
+            setConnStatus('Queue busy — tap Next to retry');
             return;
           }
-          try { probePeer.destroy(); } catch {}
           const slotId = `${slotPrefix}${idx}`;
           randClaimedSlot = idx;
-          setConnStatus(`Waiting in queue #${idx + 1}…`);
+          setConnStatus(`Joining live queue (#${idx + 1})…`);
 
           const waitPeer = new Peer(slotId, {
             debug: 0,
@@ -4365,37 +4360,48 @@
           peer = waitPeer;
 
           waitPeer.on('open', () => {
+            if (!randActive) { try { waitPeer.destroy(); } catch {} return; }
             $('#vcMatchTitle').textContent = 'Waiting for a real person…';
-            $('#vcMatchSub').textContent = `Live in random ${type} queue — anyone else tapping ${type === 'text' ? 'Text' : 'Video'} right now connects straight to you!`;
-            setConnStatus('LIVE · Waiting for stranger');
+            $('#vcMatchSub').textContent = `Ready on slot #${idx + 1} — anyone tapping ${type === 'text' ? 'Text' : 'Video'} right now connects straight to you!`;
+            setConnStatus(`LIVE · Waiting (#${idx + 1})`);
           });
 
           waitPeer.on('connection', conn => {
-            conn.on('data', payload => {
-              if (!payload) return;
-              if (payload.type === 'random:probe') {
-                if (randPaired || !randActive) {
-                  try { conn.send({ type: 'random:busy' }); setTimeout(() => conn.close(), 120); } catch {}
-                } else {
-                  randPaired = true;
-                  $('#vcSoloDemoBtn').style.display = 'none';
-                  bindDataConn(conn);
-                  try {
-                    conn.send({ type: 'random:accepted', name: myName, interests });
-                  } catch {}
-                  if (type === 'text') {
-                    ov.classList.remove('is-matching');
-                    $('#vcChat').classList.remove('is-hidden');
-                    appendVcMsg('Connected to a real stranger! Say hi.', false);
-                    setConnStatus('LIVE · Text Chat');
-                    if (!vcIv) {
-                      vcSec = 0; $('#vcTimer').textContent = '00:00';
-                      vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
-                    }
-                    toast('Matched with a real stranger!');
-                  }
-                }
+            let handled = false;
+            const handleProbe = payload => {
+              if (!payload || payload.type !== 'random:probe' || handled) return;
+              handled = true;
+              if (randPaired || !randActive) {
+                try { conn.send({ type: 'random:busy' }); } catch {}
+                setTimeout(() => { try { conn.close(); } catch {} }, 200);
+                return;
               }
+              randPaired = true;
+              $('#vcSoloDemoBtn').style.display = 'none';
+              bindDataConn(conn);
+              try { conn.send({ type: 'random:accepted', name: myName, interests }); } catch {}
+              const shared = (payload.interests || []).filter(t => interests.includes(t));
+              if (shared.length) appendVcMsg(`You both like ${shared.join(' & ')}. Say hi!`, false);
+              else appendVcMsg('Connected to a real stranger! Say hi.', false);
+
+              if (type === 'text') {
+                ov.classList.remove('is-matching');
+                $('#vcChat').classList.remove('is-hidden');
+                setConnStatus('LIVE · Text Chat');
+                if (!vcIv) {
+                  vcSec = 0; $('#vcTimer').textContent = '00:00';
+                  vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+                }
+                toast('Matched with a real stranger!');
+              } else {
+                setConnStatus('Stranger found! Linking video…');
+                // Host also receives incoming call from joiner (backup handler below)
+              }
+            };
+            conn.on('data', handleProbe);
+            // Also accept if peer already opened and is waiting
+            conn.on('open', () => {
+              if (!randPaired && randActive) setConnStatus('Linking with stranger…');
             });
           });
 
@@ -4413,88 +4419,87 @@
           });
 
           waitPeer.on('error', err => {
-            if (err.type === 'unavailable-id') {
-              tryClaimSlot(idx + 1);
-            } else {
-              console.warn('Random wait error:', err);
+            if (err.type !== 'unavailable-id') {
+              console.warn('Queue host error:', err);
+              return;
             }
+            // Slot is OCCUPIED by a real waiting person — dial them right now!
+            try { waitPeer.destroy(); } catch {}
+            connectToWaitingSlot(idx, slotId);
           });
         }
 
-        function probeNextSlot() {
-          if (!randActive || matched) return;
-          clearTimeout(activeProbeTimer); activeProbeTimer = null;
-          if (slotIdx >= 6) {
-            tryClaimSlot(0);
-            return;
-          }
-          const targetId = `${slotPrefix}${slotIdx}`;
-          slotIdx += 1;
-          let settled = false;
-          const advance = () => {
-            if (settled || matched || !randActive) return;
-            settled = true;
-            clearTimeout(activeProbeTimer); activeProbeTimer = null;
-            probeNextSlot();
-          };
-          probeAdvance = advance;
-          activeProbeTimer = setTimeout(advance, 650);
+        function connectToWaitingSlot(idx, targetId) {
+          if (!randActive || randPaired) return;
+          setConnStatus(`Found someone on #${idx + 1}! Connecting…`);
+          $('#vcMatchTitle').textContent = 'Stranger found!';
+          $('#vcMatchSub').textContent = 'Connecting live video & chat…';
 
-          let conn;
-          try {
-            conn = probePeer.connect(targetId, { reliable: true });
-          } catch {
-            advance();
-            return;
-          }
-
-          conn.on('open', () => {
-            try { conn.send({ type: 'random:probe', name: myName, interests }); } catch {}
+          const dialer = new Peer(undefined, {
+            debug: 0,
+            config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 }
           });
+          peer = dialer;
 
-          conn.on('data', payload => {
-            if (!payload || settled || matched || !randActive) return;
-            if (payload.type === 'random:busy') {
-              try { conn.close(); } catch {}
-              advance();
-            } else if (payload.type === 'random:accepted') {
-              settled = true; matched = true; randPaired = true;
-              clearTimeout(activeProbeTimer); activeProbeTimer = null;
-              $('#vcSoloDemoBtn').style.display = 'none';
-              bindDataConn(conn);
-              const shared = (payload.interests || []).filter(t => interests.includes(t));
-              if (shared.length) appendVcMsg(`You both like ${shared.join(' & ')}. Say hi!`, false);
-              else appendVcMsg('Connected to a real stranger! Say hi.', false);
+          let done = false;
+          const fallbackTimer = setTimeout(() => {
+            if (done || randPaired || !randActive) return;
+            done = true;
+            try { dialer.destroy(); } catch {}
+            enterSlot(idx + 1);
+          }, 5000);
 
-              if (type === 'video' && local) {
-                const call = probePeer.call(targetId, local);
-                bindMediaCall(call, payload.name || 'Stranger');
-                setConnStatus('Linking cameras…');
-              } else {
-                ov.classList.remove('is-matching');
-                $('#vcChat').classList.remove('is-hidden');
-                setConnStatus('LIVE · Text Chat');
-                if (!vcIv) {
-                  vcSec = 0; $('#vcTimer').textContent = '00:00';
-                  vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+          dialer.on('open', () => {
+            if (!randActive || done) return;
+            const conn = dialer.connect(targetId, { reliable: true });
+            conn.on('open', () => {
+              try { conn.send({ type: 'random:probe', name: myName, interests }); } catch {}
+            });
+            conn.on('data', payload => {
+              if (!payload || done || !randActive) return;
+              if (payload.type === 'random:busy') {
+                done = true; clearTimeout(fallbackTimer);
+                try { conn.close(); dialer.destroy(); } catch {}
+                enterSlot(idx + 1);
+              } else if (payload.type === 'random:accepted') {
+                done = true; randPaired = true;
+                clearTimeout(fallbackTimer);
+                $('#vcSoloDemoBtn').style.display = 'none';
+                bindDataConn(conn);
+                const shared = (payload.interests || []).filter(t => interests.includes(t));
+                if (shared.length) appendVcMsg(`You both like ${shared.join(' & ')}. Say hi!`, false);
+                else appendVcMsg('Connected to a real stranger! Say hi.', false);
+
+                if (type === 'video' && local) {
+                  setConnStatus('Linking cameras…');
+                  const call = dialer.call(targetId, local);
+                  bindMediaCall(call, payload.name || 'Stranger');
+                } else {
+                  ov.classList.remove('is-matching');
+                  $('#vcChat').classList.remove('is-hidden');
+                  setConnStatus('LIVE · Text Chat');
+                  if (!vcIv) {
+                    vcSec = 0; $('#vcTimer').textContent = '00:00';
+                    vcIv = setInterval(() => { vcSec++; $('#vcTimer').textContent = `${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+                  }
                 }
+                toast('Matched with a real stranger!');
               }
-              toast('Matched with a real stranger!');
-            }
+            });
           });
 
-          conn.on('error', advance);
+          dialer.on('error', err => {
+            if (done || randPaired || !randActive) return;
+            if (err.type === 'peer-unavailable') {
+              done = true; clearTimeout(fallbackTimer);
+              try { dialer.destroy(); } catch {}
+              // Slot just freed up — claim it!
+              enterSlot(idx);
+            }
+          });
         }
 
-        probePeer.on('open', () => {
-          setConnStatus('Searching for someone live…');
-          probeNextSlot();
-        });
-        probePeer.on('error', err => {
-          if (err.type === 'peer-unavailable' && !matched && randActive) {
-            probeAdvance?.();
-          }
-        });
+        enterSlot(0);
       }
 
       /* Demo solo preview (ONLY when explicitly clicked from waiting screen) */
