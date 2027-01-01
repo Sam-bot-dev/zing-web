@@ -2491,7 +2491,7 @@
 
       <ul class="nav-links">
         <li><a href="#rooms">Rooms</a></li>
-        <li><a href="#reactions">Reactions</a></li>
+        <li><a href="#friends">Friends</a></li>
         <li><a href="#moods">Moods</a></li>
         <li><a href="#safety">Safety</a></li>
       </ul>
@@ -2699,57 +2699,9 @@
       </div>
     </section>
 
-    <!-- ==================== BENTO: FREE REACTIONS + INVITE & SAFETY ==================== -->
-    <section class="section" id="reactions">
+    <!-- ==================== BENTO: INVITE & SAFETY ==================== -->
+    <section class="section" id="friends">
       <div class="wrap bento-2">
-        <!-- Free Reactions Tile -->
-        <div class="tile">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
-            <div>
-              <span class="sec-kicker">Unlimited &amp; Free</span>
-              <h2 class="sec-h2" style="font-size:clamp(24px,3vw,34px);">Toss reactions live.</h2>
-            </div>
-            <span class="glass-tag" style="background:var(--card-2);color:var(--ink);border-color:var(--line);">Always Free</span>
-          </div>
-
-          <div class="gift-stage">
-            <img src="assets/room-chill-2.jpg" alt="Evening rooftop lounge" />
-            <canvas id="giftCanvas"></canvas>
-            <div class="gift-feed" id="giftFeed">
-              <div class="g-pill"><span style="width:8px;height:8px;border-radius:50%;background:var(--secondary);"></span><span><strong>Maya</strong> tossed a Lantern</span></div>
-            </div>
-          </div>
-
-          <div class="gift-grid" id="giftGrid">
-            <button type="button" class="g-btn" data-gift="Spark" data-color="#FF4D6D">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#FF4D6D"><path d="M13.5 2L5 13h6l-1.5 9L19 11h-6l.5-9z"/></svg>
-              <strong>Spark</strong><span>Free</span>
-            </button>
-            <button type="button" class="g-btn" data-gift="Matcha" data-color="#4DFFA6">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="13" rx="3" fill="#4DFFA6"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="#083022" stroke-width="2"/></svg>
-              <strong>Matcha</strong><span>Free</span>
-            </button>
-            <button type="button" class="g-btn" data-gift="Heart" data-color="#FF7AA2">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#FF7AA2"><path d="M12 21s-7-4.5-9.2-9C.9 8.2 3.3 4.5 7.2 4.5c2.2 0 3.7 1.2 4.8 2.8 1.1-1.6 2.6-2.8 4.8-2.8 3.9 0 6.3 3.7 4.4 7.5C19 16.5 12 21 12 21z"/></svg>
-              <strong>Heart</strong><span>Free</span>
-            </button>
-            <button type="button" class="g-btn" data-gift="Vinyl" data-color="#FFC93C">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#171726"/><circle cx="12" cy="12" r="3.5" fill="#FFC93C"/></svg>
-              <strong>Vinyl</strong><span>Free</span>
-            </button>
-            <button type="button" class="g-btn" data-gift="Lantern" data-color="#FF8A3D">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="5" width="11" height="13" rx="5.5" fill="#FF8A3D"/><path d="M9 5h6M9 18h6M12 18v3" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <strong>Lantern</strong><span>Free</span>
-            </button>
-            <button type="button" class="g-btn" data-gift="Crown" data-color="#36D6FF">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#36D6FF"><path d="M3 18L5 7l5 5 2-6 2 6 5-5 2 11H3z"/></svg>
-              <strong>Crown</strong><span>Free</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Instant Invite + Safety Tile -->
-        <div style="display:flex;flex-direction:column;gap:20px;" id="safety">
           <div class="tile">
             <span class="sec-kicker">Scan · Code · Link</span>
             <h2 class="sec-h2" style="font-size:clamp(22px,2.8vw,30px);">Add friends in 2 seconds.</h2>
@@ -2778,7 +2730,7 @@
             </div>
           </div>
 
-          <div class="tile" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="tile" id="safety" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
             <div>
               <span class="sec-kicker">Good vibes only</span>
               <h2 class="sec-h2" style="font-size:clamp(22px,2.8vw,30px);">Keep it fun &amp; safe.</h2>
@@ -2791,7 +2743,6 @@
             </div>
             <button type="button" class="btn btn--danger btn--sm" id="openSafetyBtn" style="margin-top:14px;align-self:flex-start;">Test block &amp; report</button>
           </div>
-        </div>
       </div>
     </section>
 
@@ -2829,7 +2780,7 @@
       </div>
       <div class="footer-links">
         <a href="#rooms">Rooms</a>
-        <a href="#reactions">Reactions</a>
+        <a href="#moods">Moods</a>
         <a href="#safety">Safety</a>
         <button type="button" data-policy="rules">House Rules</button>
         <button type="button" data-policy="privacy">Privacy</button>
@@ -3481,18 +3432,7 @@
           if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
         };
       }
-      const burstGift = makeBurster($('#giftCanvas'));
       const burstVC = makeBurster($('#vcCanvas'));
-
-      $$('.g-btn').forEach(b => b.addEventListener('click', () => {
-        const g = b.dataset.gift, col = b.dataset.color;
-        burstGift(col, 32);
-        const f = $('#giftFeed');
-        const el = document.createElement('div'); el.className = 'g-pill';
-        el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${col};"></span><span><strong>You</strong> tossed a ${g}</span>`;
-        f.appendChild(el); while (f.children.length > 3) f.firstElementChild.remove();
-        toast(`Tossed a free ${g}!`);
-      }));
 
       /* ---------------- Full-screen Live VC ---------------- */
       const profiles = [
