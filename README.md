@@ -28,10 +28,12 @@ Full-screen live video & text chat, paired with **Study / Music / Chill rooms**,
 
 Random video chat apps are fun for a quick spark, but awkward and empty when you want to stay. **Zing** pairs instant 1-on-1 discovery with cozy repeat rooms and effortless friend-adding in one bold, playful interface.
 
-- **Real 2-Device Live Video Calling (WebRTC / PeerJS)** — Host a room on your laptop, scan the QR on your phone, allow camera & mic, and connect live peer-to-peer with synced video, audio, live text chat, camera flip, and Spark reactions!
-- **Instant Full-Screen Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and jump straight into full-screen mode with `∞` free skips.
-- **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + `jsQR` for Safari/iPhone & Chrome), shareable `?call=ZING-XXXX` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
-- **Unlimited Free Reactions** — Fire physics-based canvas particle bursts (`Spark`, `Matcha`, `Heart`, `Vinyl`, `Lantern`, `Crown`) over rooms and active calls.
+- **Multi-Person Live Group Calling (WebRTC / PeerJS)** — Host a room on your laptop, scan the QR on any number of phones or laptops, and connect in a live WebRTC mesh with **Grid / Focus** view switcher, strict `HOST` vs `GUEST` roles, in-call `People` drawer (`Remove` / `Add back`), instant leave-tile cleanup, and true camera-off hardware stop (`track.stop()`).
+- **Music & Live Jam Lounge (Spotify IFrame API)** — Frosted-glass top player wired to Spotify's official Embed IFrame API (`togglePlay`, `seek`, `loadUri`, live `playback_update` waveform), automatic Spotify `oembed` cover art & titles, saved `localStorage` queue, room-wide sync, **Open Jam** stage mic toggle, and **Hi-Fi Mic** mode for live singing & instruments.
+- **Calm Study Pomodoro Room (`25/5`)** — Distinct dark forest focus theme with synced `25/5` timer, chime, synced study goals, and mic muted by default.
+- **Instant Full-Screen Random Video & Text** — Add custom interest tags (`anime`, `music`, `coding`, `late night`), hit **Video** or **Text**, and match live with `∞` free skips.
+- **2-Second Friend Adding (Laptop ↔ Phone)** — Real generated QR codes, live camera QR scanner (`BarcodeDetector` + `jsQR` for Safari/iPhone & Chrome), shareable `?call=` / `?study=` / `?music=` deep links, WhatsApp/Telegram/X share buttons, and a local saved **Friends** list.
+- **Unlimited Free Reactions & PWA Ready** — Physics-based canvas particle bursts (`Spark`, `Matcha`, `Heart`, `Vinyl`, `Lantern`, `Crown`), Open Graph / Twitter preview cards, and a `manifest.webmanifest` so friends can add Zing to their Home Screen.
 - **Safety Built In** — One-tap exit, keyboard shortcuts (`→` for next, `Esc` to close), and a 2-tap **Block & Report** modal always reachable on top of every call.
 
 ---
