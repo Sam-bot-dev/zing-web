@@ -1843,76 +1843,147 @@
       position: relative;
       z-index: 14;
       order: 1;
-      width: min(860px, calc(100% - 28px));
+      width: min(920px, calc(100% - 28px));
       margin: 0 auto 6px;
       flex-shrink: 0;
     }
     .vc-overlay[data-vc-mode="music"] .vmd-wrap { display: block; }
     .vmd-shell {
       position: relative;
-      border-radius: 26px;
+      border-radius: 30px;
       overflow: hidden;
-      background: rgba(18, 9, 5, 0.80);
+      background: #140905;
       border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.58);
       color: #FFFFFF;
       isolation: isolate;
-      padding: 12px 14px;
+      padding: 16px 18px 14px;
       transition: padding 0.25s ease, border-radius 0.25s ease;
+    }
+    .vmd-ambient {
+      position: absolute;
+      inset: -24%;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(66px) saturate(2.1) brightness(0.55);
+      transform: scale(1.18);
+      transition: background-image 0.55s ease;
+      pointer-events: none;
     }
     .vmd-shell::after {
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 0;
+      z-index: 1;
       background:
-        radial-gradient(ellipse 64% 90% at 12% 30%, rgba(29, 185, 84, 0.18), transparent 72%),
-        radial-gradient(ellipse 56% 78% at 92% 78%, rgba(244, 184, 96, 0.16), transparent 72%),
-        linear-gradient(135deg, rgba(20, 12, 8, 0.42) 0%, rgba(12, 8, 7, 0.70) 100%);
+        radial-gradient(ellipse 68% 72% at 16% 36%, rgba(255, 108, 34, 0.28), transparent 72%),
+        radial-gradient(ellipse 52% 66% at 88% 82%, rgba(255, 148, 66, 0.14), transparent 70%),
+        linear-gradient(135deg, rgba(20, 10, 5, 0.34) 0%, rgba(10, 7, 6, 0.64) 100%);
       pointer-events: none;
     }
     .vmd-inner {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .vmd-inner > * { min-width: 0; }
-    .vmd-head {
+    .vmd-main {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      min-width: 0;
+    }
+    .vmd-shell.show-native .vmd-main {
+      grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+    }
+    .vmd-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #24130b, #0e0705);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+      display: grid;
+      place-items: center;
+    }
+    .vmd-shell.show-native .vmd-cover {
+      aspect-ratio: auto;
+      height: 152px;
+      background: #121212;
+    }
+    .vmd-cover img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      transition: transform 0.55s ease;
+    }
+    .vmd-cover.has-art img { display: block; }
+    .vmd-shell.is-playing .vmd-cover img { transform: scale(1.04); }
+    .vmd-shell.show-native .vmd-cover img,
+    .vmd-shell.show-native .vmd-cover-empty { display: none; }
+    .vmd-cover-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px;
+    }
+    .vmd-cover.has-art .vmd-cover-empty { display: none; }
+    /* Official Spotify IFrame Controller host: hidden behind clean design unless user toggles Spotify View */
+    .vmd-api-host {
+      position: fixed;
+      left: -9999px;
+      bottom: 0;
+      width: 320px;
+      height: 152px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .vmd-shell.show-native .vmd-api-host {
+      position: absolute;
+      inset: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 3;
+    }
+    .vmd-api-host iframe { width: 100% !important; height: 100% !important; border: 0; display: block; }
+    .vmd-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .vmd-meta-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-    .vmd-brand {
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      min-width: 0;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
     }
-    .vmd-sp-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #1DB954;
-      color: #08180E;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
+    .vmd-meta-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .vmd-chip {
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.1);
       color: #FFFFFF;
       border-radius: var(--pill);
-      padding: 4px 11px;
+      padding: 4px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1920,88 +1991,187 @@
       transition: background-color 0.2s;
     }
     .vmd-chip:hover { background: rgba(255, 255, 255, 0.22); }
-    .vmd-stage {
-      position: relative;
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.34);
-    }
-    .vmd-embed {
-      width: 100%;
-      height: 152px;
+    .vmd-chip--sp { background: rgba(29, 185, 84, 0.22); border-color: rgba(29, 185, 84, 0.6); color: #B8F7CD; }
+    .vmd-shell.show-native .vmd-chip--sp { background: #1DB954; color: #08180E; border-color: #1DB954; }
+    .vmd-icon {
       border: 0;
-      display: none;
-      background: #121212;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 5px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background-color 0.2s, transform 0.2s;
     }
-    .vmd-shell.has-embed .vmd-embed { display: block; }
-    .vmd-empty {
+    .vmd-icon:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.14); transform: scale(1.08); }
+    .vmd-icon.is-active { color: #FF5D7A; }
+    .vmd-icon.is-on { color: #FFD166; }
+    .vmd-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.7vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vmd-artist {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.70);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vmd-wave {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+    }
+    .vmd-bar {
+      flex: 1;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.26);
+      min-height: 4px;
+      transition: background-color 0.14s;
+    }
+    .vmd-bar.is-played { background: #FFFFFF; }
+    .vmd-bar.is-head { background: #FFFFFF; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); }
+    .vmd-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+      font-variant-numeric: tabular-nums;
+      margin-top: -4px;
+    }
+    .vmd-controls {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 20px 16px;
-      text-align: center;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 13px;
-      font-weight: 600;
+      gap: clamp(12px, 2.6vw, 24px);
     }
-    .vmd-shell.has-embed .vmd-empty { display: none; }
+    .vmd-play {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0;
+      background: #FFFFFF;
+      color: #140905;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s var(--ease-pop), opacity 0.2s;
+      flex-shrink: 0;
+    }
+    .vmd-play:hover { transform: scale(1.08); }
+    .vmd-play:disabled { opacity: 0.45; cursor: not-allowed; }
+    .vmd-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .vmd-seek {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #FFFFFF var(--vmd-pct, 0%), rgba(255,255,255,0.22) var(--vmd-pct, 0%));
+      cursor: pointer;
+    }
+    .vmd-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px; border-radius: 50%;
+      background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: pointer;
+    }
+    .vmd-upnext-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 5px;
+    }
     .vmd-bottom {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
       min-width: 0;
     }
     .vmd-strip {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex: 1;
       min-width: 0;
+      padding: 6px 8px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       overflow-x: auto;
       scrollbar-width: none;
     }
     .vmd-strip::-webkit-scrollbar { display: none; }
-    .vmd-strip:empty { display: none; }
-    .vmd-saved-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px 5px 10px;
-      border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
+    .vmd-strip-empty {
       font-size: 11.5px;
-      font-weight: 700;
+      color: rgba(255, 255, 255, 0.56);
+      padding: 10px 8px;
       white-space: nowrap;
+    }
+    .vmd-thumb {
+      position: relative;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
+      border-radius: 13px;
+      overflow: hidden;
+      padding: 0;
+      border: 1.5px solid transparent;
+      background: #1C100B;
       cursor: pointer;
+      opacity: 0.66;
+      transition: transform 0.2s, opacity 0.2s, border-color 0.2s;
     }
-    .vmd-saved-chip.is-active {
-      border-color: #1DB954;
-      background: rgba(29, 185, 84, 0.22);
-      color: #D8FDE4;
-    }
-    .vmd-saved-del {
+    .vmd-thumb:hover { opacity: 1; transform: translateY(-1px); }
+    .vmd-thumb.is-active { opacity: 1; border-color: #FFFFFF; box-shadow: 0 8px 18px rgba(0,0,0,0.48); transform: scale(1.06); }
+    .vmd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vmd-thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 16px;
+      height: 16px;
       border: 0;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.65);
-      font-size: 13px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.75);
+      color: #FFF;
+      font-size: 11px;
       line-height: 1;
       cursor: pointer;
-      padding: 0 2px;
+      display: none;
+      place-items: center;
     }
-    .vmd-saved-del:hover { color: #FF7A8F; }
+    .vmd-thumb:hover .vmd-thumb-del,
+    .vmd-thumb.is-active .vmd-thumb-del { display: grid; }
     .vmd-add-form {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex: 1;
-      min-width: 220px;
+      width: min(310px, 44%);
+      flex-shrink: 0;
     }
     .vmd-add-input {
       flex: 1;
@@ -2010,33 +2180,43 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.08);
       color: #FFFFFF;
-      padding: 7px 12px;
-      font-size: 12px;
+      padding: 8px 13px;
+      font-size: 11.5px;
     }
-    .vmd-add-input::placeholder { color: rgba(255, 255, 255, 0.55); }
+    .vmd-add-input::placeholder { color: rgba(255, 255, 255, 0.52); }
     .vmd-add-btn {
       border: 0;
       border-radius: var(--pill);
       background: #1DB954;
       color: #08180E;
-      padding: 7px 13px;
+      padding: 8px 13px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
-    .vmd-mini-row { display: none; align-items: center; gap: 10px; position: relative; z-index: 1; }
+    .vmd-mini-row { display: none; align-items: center; gap: 10px; position: relative; z-index: 2; }
+    .vmd-mini-cov { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; flex-shrink: 0; background: #1c100b; }
     .vmd-shell.is-collapsed { padding: 8px 14px; border-radius: 999px; }
     .vmd-shell.is-collapsed .vmd-inner { display: none; }
     .vmd-shell.is-collapsed .vmd-mini-row { display: flex; }
 
     @media (max-width: 780px) {
       .vmd-wrap { width: calc(100% - 20px); margin-bottom: 4px; }
-      .vmd-shell { padding: 10px 11px; border-radius: 20px; }
-      .vmd-embed { height: 152px; }
-      .vmd-add-form { min-width: 0; width: 100%; }
-      .vmd-add-input { padding: 6px 10px; font-size: 11.5px; }
-      .vmd-add-btn { padding: 6px 11px; font-size: 11px; }
+      .vmd-shell { padding: 11px 12px 10px; border-radius: 22px; }
+      .vmd-main { grid-template-columns: 78px minmax(0, 1fr); gap: 11px; }
+      .vmd-shell.show-native .vmd-main { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .vmd-shell.show-native .vmd-cover { height: 152px; }
+      .vmd-title { font-size: 18px; }
+      .vmd-artist { font-size: 11.5px; }
+      .vmd-wave { height: 22px; gap: 2px; }
+      .vmd-play { width: 38px; height: 38px; }
+      .vmd-seek-row { display: none; }
+      .vmd-bottom { flex-direction: column; align-items: stretch; gap: 6px; }
+      .vmd-add-form { width: 100%; }
+      .vmd-add-input { padding: 6px 10px; font-size: 11px; }
+      .vmd-add-btn { padding: 6px 10px; font-size: 11px; }
+      .vmd-thumb { width: 38px; height: 38px; border-radius: 10px; }
       .vc-overlay[data-vc-mode="music"] .vc-mid { overflow: hidden; padding-top: 4px; gap: 6px; }
       .vc-overlay[data-vc-mode="music"] .vc-chat { min-height: 0; max-height: 185px; flex: 1; display: flex; flex-direction: column; }
       .vc-overlay[data-vc-mode="music"] .vc-chat-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 10px; }
@@ -3288,43 +3468,101 @@
       </div>
     </div>
 
-    <!-- Top-of-Screen Spotify-Only Player (visible inside Music Room) -->
+    <!-- Top-of-Screen Glassmorphic Spotify Deck (official IFrame API synced to custom UI) -->
     <section class="vmd-wrap" id="vcMusicDeck" aria-label="Music Room Spotify Player">
       <div class="vmd-shell" id="vmdShell">
+        <div class="vmd-ambient" id="vmdAmbient"></div>
+
         <!-- Collapsed mini bar -->
         <div class="vmd-mini-row">
-          <span class="vmd-sp-dot" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.15a.75.75 0 1 1-.33-1.46c4.5-1 8.36-.57 11.48 1.33.36.22.47.68.25 1.03zm1.45-3.2a.94.94 0 0 1-1.29.31c-3.2-1.97-8.1-2.54-11.9-1.39a.94.94 0 0 1-.55-1.8c4.33-1.31 9.7-.68 13.43 1.6.44.27.58.85.31 1.28zm.12-3.33C14.34 7.6 8 7.38 4.35 8.49a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.18-1.02 15.6 1.6a1.12 1.12 0 0 1-1.13 1.93z"/></svg>
-          </span>
-          <span style="font-weight:800;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="vmdMiniTitle">Spotify</span>
-          <button type="button" class="vmd-chip" id="vmdExpandBtn" title="Expand Spotify player">Expand ▾</button>
+          <img class="vmd-mini-cov" id="vmdMiniCover" alt="" />
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="vmdMiniTitle">Spotify</div>
+            <div style="font-size:11px;opacity:0.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="vmdMiniArtist">Paste a link to start</div>
+          </div>
+          <button type="button" class="vmd-play" style="width:32px;height:32px;" id="vmdMiniPlayBtn" aria-label="Play or pause">
+            <svg id="vmdMiniPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button type="button" class="vmd-chip" id="vmdExpandBtn" title="Expand player">Expand ▾</button>
         </div>
 
-        <!-- Expanded Spotify-only deck -->
+        <!-- Expanded reference-style frosted-glass player -->
         <div class="vmd-inner">
-          <div class="vmd-head">
-            <div class="vmd-brand">
-              <span class="vmd-sp-dot" aria-hidden="true">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.15a.75.75 0 1 1-.33-1.46c4.5-1 8.36-.57 11.48 1.33.36.22.47.68.25 1.03zm1.45-3.2a.94.94 0 0 1-1.29.31c-3.2-1.97-8.1-2.54-11.9-1.39a.94.94 0 0 1-.55-1.8c4.33-1.31 9.7-.68 13.43 1.6.44.27.58.85.31 1.28zm.12-3.33C14.34 7.6 8 7.38 4.35 8.49a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.18-1.02 15.6 1.6a1.12 1.12 0 0 1-1.13 1.93z"/></svg>
-              </span>
-              <span id="vmdTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Spotify · Music Room</span>
+          <div class="vmd-main">
+            <div class="vmd-cover" id="vmdCoverBox">
+              <img id="vmdCoverImg" alt="Spotify cover art" />
+              <div class="vmd-cover-empty">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.15a.75.75 0 1 1-.33-1.46c4.5-1 8.36-.57 11.48 1.33.36.22.47.68.25 1.03zm1.45-3.2a.94.94 0 0 1-1.29.31c-3.2-1.97-8.1-2.54-11.9-1.39a.94.94 0 0 1-.55-1.8c4.33-1.31 9.7-.68 13.43 1.6.44.27.58.85.31 1.28zm.12-3.33C14.34 7.6 8 7.38 4.35 8.49a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.18-1.02 15.6 1.6a1.12 1.12 0 0 1-1.13 1.93z"/></svg>
+                <span>Spotify only</span>
+              </div>
+              <div class="vmd-api-host" id="vmdApiHost">
+                <div id="vmdSpotifyTarget"></div>
+              </div>
             </div>
-            <button type="button" class="vmd-chip" id="vmdCollapseBtn" title="Minimize to bar">Hide ▴</button>
+
+            <div class="vmd-right">
+              <div class="vmd-meta-row">
+                <span id="vmdTag" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Now playing · Spotify</span>
+                <div class="vmd-meta-actions">
+                  <button type="button" class="vmd-chip vmd-chip--sp" id="vmdNativeBtn" title="Toggle native Spotify player">Spotify View</button>
+                  <button type="button" class="vmd-icon" id="vmdLikeBtn" aria-label="Like track" title="Favorite">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                  <button type="button" class="vmd-chip" id="vmdCollapseBtn" title="Minimize to bar">Hide ▴</button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="vmd-title" id="vmdTitle">Ready for Spotify</h3>
+                <p class="vmd-artist" id="vmdArtist">Paste any Spotify track, album, or playlist link below</p>
+              </div>
+
+              <div>
+                <div class="vmd-wave" id="vmdWave" role="slider" aria-label="Spotify track progress" tabindex="0"></div>
+                <div class="vmd-times">
+                  <span id="vmdCurTime">0:00</span>
+                  <span id="vmdRemTime">-0:00</span>
+                </div>
+              </div>
+
+              <div class="vmd-controls">
+                <button type="button" class="vmd-icon" id="vmdShuffleBtn" aria-label="Shuffle" title="Shuffle">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                </button>
+                <button type="button" class="vmd-icon" id="vmdPrevBtn" aria-label="Previous" title="Previous">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button type="button" class="vmd-play" id="vmdPlayBtn" aria-label="Play or pause Spotify">
+                  <svg id="vmdPlayIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button type="button" class="vmd-icon" id="vmdNextBtn" aria-label="Next" title="Next">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+                <button type="button" class="vmd-icon" id="vmdRepeatBtn" aria-label="Repeat" title="Repeat">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+              </div>
+
+              <div class="vmd-seek-row">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#1DB954"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.15a.75.75 0 1 1-.33-1.46c4.5-1 8.36-.57 11.48 1.33.36.22.47.68.25 1.03zm1.45-3.2a.94.94 0 0 1-1.29.31c-3.2-1.97-8.1-2.54-11.9-1.39a.94.94 0 0 1-.55-1.8c4.33-1.31 9.7-.68 13.43 1.6.44.27.58.85.31 1.28zm.12-3.33C14.34 7.6 8 7.38 4.35 8.49a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.18-1.02 15.6 1.6a1.12 1.12 0 0 1-1.13 1.93z"/></svg>
+                <input type="range" class="vmd-seek" id="vmdSeek" min="0" max="100" value="0" aria-label="Seek Spotify playback" />
+                <span style="font-size:10.5px;font-weight:700;opacity:0.75;white-space:nowrap;">Spotify Seek</span>
+              </div>
+            </div>
           </div>
 
-          <div class="vmd-stage">
-            <div class="vmd-empty" id="vmdEmpty">
-              <span>Paste a Spotify playlist, album, or track link below to play &amp; sync here.</span>
+          <div>
+            <div class="vmd-upnext-head">
+              <span>Up next</span>
+              <span id="vmdQueueSummary">0 Spotify items</span>
             </div>
-            <iframe id="vmdEmbedFrame" class="vmd-embed" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe>
-          </div>
-
-          <div class="vmd-bottom">
-            <div class="vmd-strip" id="vmdStrip" aria-label="Saved Spotify links"></div>
-            <form class="vmd-add-form" id="vmdAddForm">
-              <input class="vmd-add-input" id="vmdAddInput" type="text" placeholder="Paste Spotify playlist, album, or track link…" />
-              <button type="submit" class="vmd-add-btn">+ Add</button>
-            </form>
+            <div class="vmd-bottom">
+              <div class="vmd-strip" id="vmdStrip" aria-label="Saved Spotify queue"></div>
+              <form class="vmd-add-form" id="vmdAddForm">
+                <input class="vmd-add-input" id="vmdAddInput" type="text" placeholder="Paste Spotify track / playlist link…" />
+                <button type="submit" class="vmd-add-btn">+ Add</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
@@ -4187,111 +4425,364 @@
         $('#vcPeopleDrawer').classList.toggle('is-open');
       });
       $('#vcPeopleClose').addEventListener('click', () => $('#vcPeopleDrawer').classList.remove('is-open'));
-      /* Spotify-only Music Room deck (bindings will plug in here later) */
+      /* Reference-style Glassmorphic Spotify Deck wired to Official Spotify Embed IFrame API */
       const SAVED_SP_KEY = 'zing_my_spotify';
       let savedSpotifyItems = [];
       try {
         const parsed = JSON.parse(localStorage.getItem(SAVED_SP_KEY) || '[]');
-        savedSpotifyItems = Array.isArray(parsed) ? parsed.filter(s => s && s.embedUrl && s.embedUrl.includes('open.spotify.com/embed/')) : [];
+        savedSpotifyItems = Array.isArray(parsed)
+          ? parsed.filter(s => s && s.embedUrl && s.embedUrl.includes('open.spotify.com/embed/'))
+          : [];
       } catch { savedSpotifyItems = []; }
+
+      let vmdActiveIdx = 0;
       let vmdActiveUrl = '';
       let vmdActiveLabel = 'Spotify';
+      let vmdShuffle = false, vmdRepeat = false, vmdLiked = new Set();
+      let vmdPosMs = 0, vmdDurMs = 0, vmdIsPaused = true;
+      let spotifyCtrl = null, spotifyApiReady = false, spotifyPendingUri = null, spotifyScriptInjected = false;
+      const VMD_BARS = 52;
 
+      function fmtMS(ms) {
+        const s = Math.max(0, Math.floor((ms || 0) / 1000));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
       function stopLofi() {
         clearInterval(lofiIv); lofiIv = null;
+        try { if (spotifyCtrl && !vmdIsPaused) spotifyCtrl.pause(); } catch {}
         musicPlaying = false;
         $('#vcMusicDisc')?.classList.remove('is-playing');
+        $('#vmdShell')?.classList.remove('is-playing');
+      }
+      function parseSpotifyInfo(raw) {
+        const txt = (raw || '').trim();
+        const m = txt.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
+        if (!m) return null;
+        const kind = m[1], id = m[2];
+        return {
+          kind,
+          id,
+          uri: `spotify:${kind}:${id}`,
+          pageUrl: `https://open.spotify.com/${kind}/${id}`,
+          embedUrl: `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`
+        };
       }
       function parseEmbedUrl(raw) {
-        const txt = (raw || '').trim();
-        const spMatch = txt.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
-        if (spMatch) return `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator&theme=0`;
-        return null;
+        const info = parseSpotifyInfo(raw);
+        return info ? info.embedUrl : null;
       }
-      function renderVmdStrip() {
-        const strip = $('#vmdStrip');
-        if (!strip) return;
-        strip.innerHTML = '';
-        savedSpotifyItems.forEach((item, i) => {
-          const wrap = document.createElement('div');
-          wrap.className = `vmd-saved-chip ${item.embedUrl === vmdActiveUrl ? 'is-active' : ''}`;
-          const lbl = document.createElement('span');
-          lbl.textContent = item.title || `Spotify ${item.kind || 'Link'}`;
-          lbl.addEventListener('click', () => loadSpotifyEmbed(item.embedUrl, item.title, true));
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'vmd-saved-del';
-          del.title = 'Remove';
-          del.textContent = '×';
-          del.addEventListener('click', e => {
-            e.stopPropagation();
-            const removed = savedSpotifyItems.splice(i, 1)[0];
-            try { localStorage.setItem(SAVED_SP_KEY, JSON.stringify(savedSpotifyItems)); } catch {}
-            if (removed && removed.embedUrl === vmdActiveUrl) {
-              if (savedSpotifyItems[0]) loadSpotifyEmbed(savedSpotifyItems[0].embedUrl, savedSpotifyItems[0].title, false);
-              else clearSpotifyEmbed();
-            } else {
-              renderVmdStrip();
+      function uriFromEmbed(embedUrl) {
+        const m = (embedUrl || '').match(/open\.spotify\.com\/embed\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
+        return m ? `spotify:${m[1]}:${m[2]}` : null;
+      }
+
+      function syncPlayIcons(paused) {
+        vmdIsPaused = !!paused;
+        musicPlaying = !paused;
+        const playPath = '<path d="M8 5v14l11-7z"/>';
+        const pausePath = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        if ($('#vmdPlayIcon')) $('#vmdPlayIcon').innerHTML = paused ? playPath : pausePath;
+        if ($('#vmdMiniPlayIcon')) $('#vmdMiniPlayIcon').innerHTML = paused ? playPath : pausePath;
+        $('#vmdShell')?.classList.toggle('is-playing', !paused);
+        $('#vcMusicDisc')?.classList.toggle('is-playing', !paused);
+      }
+
+      function drawVmdWave() {
+        const box = $('#vmdWave');
+        if (!box) return;
+        const seed = (vmdActiveIdx + 1) * 1.6;
+        if (box.children.length !== VMD_BARS) {
+          box.innerHTML = Array.from({ length: VMD_BARS }, (_, i) => {
+            const w = Math.sin(i * 0.44 + seed) * 0.34 + Math.cos(i * 0.89 + seed * 0.7) * 0.28 + 0.56;
+            const h = Math.max(18, Math.min(96, Math.round(w * 92)));
+            return `<span class="vmd-bar" style="height:${h}%;"></span>`;
+          }).join('');
+        }
+        const frac = vmdDurMs > 0 ? Math.min(1, Math.max(0, vmdPosMs / vmdDurMs)) : 0;
+        const head = vmdDurMs > 0 ? Math.min(VMD_BARS - 1, Math.floor(frac * VMD_BARS)) : -1;
+        [...box.children].forEach((b, i) => {
+          b.classList.toggle('is-played', head >= 0 && i < head);
+          b.classList.toggle('is-head', head >= 0 && i === head);
+        });
+        if ($('#vmdCurTime')) $('#vmdCurTime').textContent = fmtMS(vmdPosMs);
+        if ($('#vmdRemTime')) $('#vmdRemTime').textContent = `-${fmtMS(Math.max(0, vmdDurMs - vmdPosMs))}`;
+        const sk = $('#vmdSeek');
+        if (sk) {
+          const pct = Math.round(frac * 100);
+          sk.value = String(pct);
+          sk.style.setProperty('--vmd-pct', `${pct}%`);
+        }
+      }
+
+      function ensureSpotifyController(uri, autoPlay = false) {
+        if (!uri) return;
+        spotifyPendingUri = { uri, autoPlay };
+        const attach = (IFrameAPI) => {
+          const target = $('#vmdSpotifyTarget');
+          if (!target || spotifyCtrl) {
+            if (spotifyCtrl) {
+              try {
+                spotifyCtrl.loadUri(uri);
+                if (autoPlay) setTimeout(() => { try { spotifyCtrl.play(); } catch {} }, 180);
+              } catch {}
+            }
+            return;
+          }
+          IFrameAPI.createController(target, { width: '100%', height: 152, uri }, (ctrl) => {
+            spotifyCtrl = ctrl;
+            ctrl.addListener('playback_update', e => {
+              const d = e?.data || {};
+              vmdPosMs = Number(d.position || 0);
+              vmdDurMs = Number(d.duration || 0);
+              syncPlayIcons(d.isPaused !== false);
+              drawVmdWave();
+              if (vmdDurMs > 0 && d.isPaused && vmdPosMs >= vmdDurMs - 600 && savedSpotifyItems.length) {
+                if (vmdRepeat) { try { ctrl.seek(0); ctrl.play(); } catch {} }
+                else if (savedSpotifyItems.length > 1) stepVmd(1, true);
+              }
+            });
+            if (spotifyPendingUri?.uri && spotifyPendingUri.uri !== uri) {
+              try { ctrl.loadUri(spotifyPendingUri.uri); } catch {}
+            }
+            if (spotifyPendingUri?.autoPlay) {
+              try { ctrl.play(); } catch {}
             }
           });
-          wrap.appendChild(lbl);
-          wrap.appendChild(del);
-          strip.appendChild(wrap);
+        };
+        if (spotifyApiReady && window._spotifyIFrameAPI) {
+          attach(window._spotifyIFrameAPI);
+        } else if (!spotifyScriptInjected) {
+          spotifyScriptInjected = true;
+          window.onSpotifyIframeApiReady = (IFrameAPI) => {
+            spotifyApiReady = true;
+            window._spotifyIFrameAPI = IFrameAPI;
+            if (spotifyPendingUri) attach(IFrameAPI);
+          };
+          const s = document.createElement('script');
+          s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+          s.async = true;
+          document.head.appendChild(s);
+        }
+      }
+
+      async function hydrateSpotifyMeta(item) {
+        if (!item?.pageUrl || item.thumbFetched) return;
+        item.thumbFetched = true;
+        try {
+          const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(item.pageUrl)}`);
+          if (!res.ok) return;
+          const meta = await res.json();
+          if (meta.title) item.title = meta.title;
+          if (meta.thumbnail_url) item.cover = meta.thumbnail_url;
+          try { localStorage.setItem(SAVED_SP_KEY, JSON.stringify(savedSpotifyItems)); } catch {}
+          if (savedSpotifyItems[vmdActiveIdx]?.embedUrl === item.embedUrl) renderActiveVmd();
+          else renderVmdStrip();
+        } catch {}
+      }
+
+      function renderActiveVmd() {
+        const item = savedSpotifyItems[vmdActiveIdx];
+        const covBox = $('#vmdCoverBox');
+        const covImg = $('#vmdCoverImg');
+        const amb = $('#vmdAmbient');
+        const playBtn = $('#vmdPlayBtn');
+        if (!item) {
+          vmdActiveUrl = ''; vmdActiveLabel = 'Spotify'; vmdPosMs = 0; vmdDurMs = 0;
+          syncPlayIcons(true);
+          covBox?.classList.remove('has-art');
+          if (covImg) covImg.removeAttribute('src');
+          if (amb) amb.style.backgroundImage = '';
+          if ($('#vmdMiniCover')) $('#vmdMiniCover').removeAttribute('src');
+          if ($('#vmdTitle')) $('#vmdTitle').textContent = 'Ready for Spotify';
+          if ($('#vmdArtist')) $('#vmdArtist').textContent = 'Paste any Spotify track, album, or playlist link below';
+          if ($('#vmdTag')) $('#vmdTag').textContent = 'Now playing · Spotify';
+          if ($('#vmdMiniTitle')) $('#vmdMiniTitle').textContent = 'Spotify';
+          if ($('#vmdMiniArtist')) $('#vmdMiniArtist').textContent = 'Paste a link to start';
+          if ($('#vcTrackLabel')) $('#vcTrackLabel').textContent = 'Spotify';
+          if (playBtn) playBtn.disabled = true;
+          renderVmdStrip(); drawVmdWave();
+          return;
+        }
+        vmdActiveUrl = item.embedUrl;
+        vmdActiveLabel = item.title || `Spotify ${item.kind || 'Track'}`;
+        if (playBtn) playBtn.disabled = false;
+        if (item.cover) {
+          covBox?.classList.add('has-art');
+          if (covImg) covImg.src = item.cover;
+          if (amb) amb.style.backgroundImage = `url('${item.cover}')`;
+          if ($('#vmdMiniCover')) $('#vmdMiniCover').src = item.cover;
+        } else {
+          covBox?.classList.remove('has-art');
+          if (amb) amb.style.backgroundImage = '';
+        }
+        const kindLabel = item.kind ? item.kind[0].toUpperCase() + item.kind.slice(1) : 'Track';
+        if ($('#vmdTitle')) $('#vmdTitle').textContent = vmdActiveLabel;
+        if ($('#vmdArtist')) $('#vmdArtist').textContent = `Spotify · ${kindLabel}`;
+        if ($('#vmdTag')) $('#vmdTag').textContent = window.innerWidth <= 780 ? `Spotify · ${kindLabel}` : `Now playing · Spotify ${kindLabel}`;
+        if ($('#vmdMiniTitle')) $('#vmdMiniTitle').textContent = vmdActiveLabel;
+        if ($('#vmdMiniArtist')) $('#vmdMiniArtist').textContent = `Spotify · ${kindLabel}`;
+        if ($('#vcTrackLabel')) $('#vcTrackLabel').textContent = vmdActiveLabel;
+        $('#vmdLikeBtn')?.classList.toggle('is-active', vmdLiked.has(item.embedUrl));
+        $('#vmdLikeBtn svg')?.setAttribute('fill', vmdLiked.has(item.embedUrl) ? 'currentColor' : 'none');
+        renderVmdStrip();
+        drawVmdWave();
+      }
+
+      function renderVmdStrip() {
+        const strip = $('#vmdStrip');
+        const sum = $('#vmdQueueSummary');
+        if (sum) sum.textContent = `${savedSpotifyItems.length} Spotify ${savedSpotifyItems.length === 1 ? 'item' : 'items'}`;
+        if (!strip) return;
+        strip.innerHTML = '';
+        if (!savedSpotifyItems.length) {
+          strip.innerHTML = '<span class="vmd-strip-empty">No Spotify links yet — add one →</span>';
+          return;
+        }
+        savedSpotifyItems.forEach((item, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `vmd-thumb ${i === vmdActiveIdx ? 'is-active' : ''}`;
+          btn.title = item.title || `Spotify ${item.kind || 'Track'}`;
+          btn.innerHTML = item.cover
+            ? `<img src="${item.cover}" alt="${item.title || 'Spotify'}" /><span class="vmd-thumb-del" data-del="${i}" title="Remove">×</span>`
+            : `<span style="display:grid;place-items:center;width:100%;height:100%;color:#1DB954;font-weight:900;font-size:13px;">S</span><span class="vmd-thumb-del" data-del="${i}" title="Remove">×</span>`;
+          btn.addEventListener('click', (e) => {
+            if (e.target?.dataset?.del !== undefined) {
+              e.stopPropagation();
+              savedSpotifyItems.splice(i, 1);
+              try { localStorage.setItem(SAVED_SP_KEY, JSON.stringify(savedSpotifyItems)); } catch {}
+              if (vmdActiveIdx >= savedSpotifyItems.length) vmdActiveIdx = Math.max(0, savedSpotifyItems.length - 1);
+              renderActiveVmd();
+              if (savedSpotifyItems[vmdActiveIdx]) ensureSpotifyController(savedSpotifyItems[vmdActiveIdx].uri || uriFromEmbed(savedSpotifyItems[vmdActiveIdx].embedUrl), false);
+              return;
+            }
+            loadSpotifyItem(i, true, true);
+          });
+          strip.appendChild(btn);
         });
       }
-      function clearSpotifyEmbed() {
-        vmdActiveUrl = '';
-        vmdActiveLabel = 'Spotify';
-        const frame = $('#vmdEmbedFrame'); if (frame) frame.src = '';
-        $('#vmdShell')?.classList.remove('has-embed');
-        if ($('#vmdTitle')) $('#vmdTitle').textContent = 'Spotify · Music Room';
-        if ($('#vmdMiniTitle')) $('#vmdMiniTitle').textContent = 'Spotify';
-        if ($('#vcTrackLabel')) $('#vcTrackLabel').textContent = 'Spotify';
-        renderVmdStrip();
+
+      function loadSpotifyItem(idx, autoPlay = false, broadcast = false) {
+        if (!savedSpotifyItems.length) { renderActiveVmd(); return; }
+        vmdActiveIdx = (idx + savedSpotifyItems.length) % savedSpotifyItems.length;
+        const item = savedSpotifyItems[vmdActiveIdx];
+        vmdPosMs = 0; vmdDurMs = 0;
+        const w = $('#vmdWave'); if (w) w.innerHTML = '';
+        renderActiveVmd();
+        const uri = item.uri || uriFromEmbed(item.embedUrl);
+        if (uri) ensureSpotifyController(uri, autoPlay);
+        hydrateSpotifyMeta(item);
+        if (broadcast) broadcastMsg({ type: 'musicEmbed', url: item.embedUrl, label: item.title, cover: item.cover });
       }
-      function loadSpotifyEmbed(embedUrl, label, broadcast = false) {
-        if (!embedUrl) return;
-        vmdActiveUrl = embedUrl;
-        vmdActiveLabel = label || (embedUrl.includes('/playlist/') ? 'Spotify Playlist' : (embedUrl.includes('/album/') ? 'Spotify Album' : 'Spotify Track'));
-        const frame = $('#vmdEmbedFrame');
-        if (frame && frame.getAttribute('src') !== embedUrl) frame.src = embedUrl;
-        $('#vmdShell')?.classList.add('has-embed');
-        if ($('#vmdTitle')) $('#vmdTitle').textContent = vmdActiveLabel;
-        if ($('#vmdMiniTitle')) $('#vmdMiniTitle').textContent = vmdActiveLabel;
-        if ($('#vcTrackLabel')) $('#vcTrackLabel').textContent = vmdActiveLabel;
-        renderVmdStrip();
-        if (broadcast) broadcastMsg({ type: 'musicEmbed', url: vmdActiveUrl, label: vmdActiveLabel });
+
+      function stepVmd(dir, autoPlay = true) {
+        if (!savedSpotifyItems.length) return;
+        if (vmdShuffle && savedSpotifyItems.length > 1) {
+          let r = vmdActiveIdx;
+          while (r === vmdActiveIdx) r = Math.floor(Math.random() * savedSpotifyItems.length);
+          loadSpotifyItem(r, autoPlay, true);
+        } else {
+          loadSpotifyItem(vmdActiveIdx + dir, autoPlay, true);
+        }
       }
-      function applyMusicEmbed(embedUrl, rawLabel) {
+
+      function applyMusicEmbed(embedUrl, rawLabel, coverUrl) {
         if (!embedUrl || !embedUrl.includes('open.spotify.com/embed/')) return;
-        if (!savedSpotifyItems.some(s => s.embedUrl === embedUrl)) {
+        let idx = savedSpotifyItems.findIndex(s => s.embedUrl === embedUrl);
+        if (idx === -1) {
+          const uri = uriFromEmbed(embedUrl);
+          const m = (uri || '').split(':');
           savedSpotifyItems.unshift({
-            title: rawLabel || (embedUrl.includes('/playlist/') ? 'Spotify Playlist' : (embedUrl.includes('/album/') ? 'Spotify Album' : 'Spotify Track')),
-            kind: embedUrl.includes('/playlist/') ? 'Playlist' : (embedUrl.includes('/album/') ? 'Album' : 'Track'),
-            embedUrl
+            title: rawLabel || 'Spotify Item',
+            kind: m[1] || 'track',
+            uri,
+            pageUrl: uri ? `https://open.spotify.com/${m[1]}/${m[2]}` : '',
+            embedUrl,
+            cover: coverUrl || ''
           });
           savedSpotifyItems = savedSpotifyItems.slice(0, 12);
+          idx = 0;
         }
-        loadSpotifyEmbed(embedUrl, rawLabel, false);
+        loadSpotifyItem(idx, false, false);
       }
 
-      if (savedSpotifyItems[0]) loadSpotifyEmbed(savedSpotifyItems[0].embedUrl, savedSpotifyItems[0].title, false);
-      else clearSpotifyEmbed();
+      renderActiveVmd();
+      if (savedSpotifyItems[0]) {
+        const uri = savedSpotifyItems[0].uri || uriFromEmbed(savedSpotifyItems[0].embedUrl);
+        if (uri) ensureSpotifyController(uri, false);
+        hydrateSpotifyMeta(savedSpotifyItems[0]);
+      }
 
+      $('#vmdPlayBtn')?.addEventListener('click', () => {
+        if (!savedSpotifyItems.length) { $('#vmdAddInput')?.focus(); toast('Paste a Spotify link first!'); return; }
+        const cur = savedSpotifyItems[vmdActiveIdx];
+        if (!spotifyCtrl) {
+          ensureSpotifyController(cur.uri || uriFromEmbed(cur.embedUrl), true);
+          toast('Loading Spotify player… tap Play again if browser pauses');
+          return;
+        }
+        try { spotifyCtrl.togglePlay(); } catch { $('#vmdShell')?.classList.add('show-native'); }
+      });
+      $('#vmdMiniPlayBtn')?.addEventListener('click', () => $('#vmdPlayBtn')?.click());
+      $('#vmdNextBtn')?.addEventListener('click', () => stepVmd(1, true));
+      $('#vmdPrevBtn')?.addEventListener('click', () => stepVmd(-1, true));
+      $('#vmdShuffleBtn')?.addEventListener('click', e => { vmdShuffle = !vmdShuffle; e.currentTarget.classList.toggle('is-on', vmdShuffle); toast(vmdShuffle ? 'Shuffle ON' : 'Shuffle OFF'); });
+      $('#vmdRepeatBtn')?.addEventListener('click', e => { vmdRepeat = !vmdRepeat; e.currentTarget.classList.toggle('is-on', vmdRepeat); toast(vmdRepeat ? 'Repeat ON' : 'Repeat OFF'); });
+      $('#vmdLikeBtn')?.addEventListener('click', () => {
+        const cur = savedSpotifyItems[vmdActiveIdx]; if (!cur) return;
+        if (vmdLiked.has(cur.embedUrl)) vmdLiked.delete(cur.embedUrl); else vmdLiked.add(cur.embedUrl);
+        renderActiveVmd();
+      });
+      $('#vmdNativeBtn')?.addEventListener('click', () => {
+        const sh = $('#vmdShell'); if (!sh) return;
+        const on = sh.classList.toggle('show-native');
+        $('#vmdNativeBtn').textContent = on ? 'Cover Art' : 'Spotify View';
+      });
       $('#vmdCollapseBtn')?.addEventListener('click', () => $('#vmdShell').classList.add('is-collapsed'));
       $('#vmdExpandBtn')?.addEventListener('click', () => $('#vmdShell').classList.remove('is-collapsed'));
-      $('#vmdAddForm')?.addEventListener('submit', e => {
+      (() => {
+        const w = $('#vmdWave'); if (!w) return;
+        let drag = false;
+        const seekAt = x => {
+          if (!spotifyCtrl || !vmdDurMs) return;
+          const r = w.getBoundingClientRect();
+          const frac = Math.min(1, Math.max(0, (x - r.left) / r.width));
+          vmdPosMs = Math.round(frac * vmdDurMs);
+          drawVmdWave();
+          try { spotifyCtrl.seek(Math.floor(vmdPosMs / 1000)); } catch {}
+        };
+        w.addEventListener('pointerdown', e => { drag = true; w.setPointerCapture?.(e.pointerId); seekAt(e.clientX); });
+        w.addEventListener('pointermove', e => { if (drag) seekAt(e.clientX); });
+        w.addEventListener('pointerup', () => { drag = false; });
+        w.addEventListener('pointercancel', () => { drag = false; });
+      })();
+      $('#vmdSeek')?.addEventListener('input', e => {
+        const pct = Number(e.target.value);
+        e.target.style.setProperty('--vmd-pct', `${pct}%`);
+        if (spotifyCtrl && vmdDurMs > 0) {
+          vmdPosMs = Math.round((pct / 100) * vmdDurMs);
+          drawVmdWave();
+          try { spotifyCtrl.seek(Math.floor(vmdPosMs / 1000)); } catch {}
+        }
+      });
+      $('#vmdAddForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         const raw = $('#vmdAddInput').value.trim(); if (!raw) return;
-        const emb = parseEmbedUrl(raw);
-        if (!emb) { toast('Paste a valid Spotify playlist, album, or track link!'); return; }
-        const kind = raw.includes('/playlist/') ? 'Playlist' : (raw.includes('/album/') ? 'Album' : (raw.includes('/episode/') ? 'Episode' : 'Track'));
-        const item = { title: `Spotify ${kind}`, kind, embedUrl: emb };
-        savedSpotifyItems = [item, ...savedSpotifyItems.filter(s => s.embedUrl !== emb)].slice(0, 12);
+        const info = parseSpotifyInfo(raw);
+        if (!info) { toast('Paste a valid Spotify track, playlist, or album link!'); return; }
+        const item = {
+          title: `Spotify ${info.kind[0].toUpperCase() + info.kind.slice(1)}`,
+          kind: info.kind,
+          uri: info.uri,
+          pageUrl: info.pageUrl,
+          embedUrl: info.embedUrl,
+          cover: ''
+        };
+        savedSpotifyItems = [item, ...savedSpotifyItems.filter(s => s.embedUrl !== info.embedUrl)].slice(0, 12);
         try { localStorage.setItem(SAVED_SP_KEY, JSON.stringify(savedSpotifyItems)); } catch {}
         $('#vmdAddInput').value = '';
-        loadSpotifyEmbed(emb, item.title, true);
-        toast(`Added Spotify ${kind} & synced!`);
+        loadSpotifyItem(0, true, true);
+        toast(`Added Spotify ${info.kind} & synced!`);
       });
       function updateStageUI() {
         const btn = $('#vcOpenMicBtn');
@@ -4606,7 +5097,7 @@
           if (payload.type === 'chat') appendVcMsg(payload.text, false);
           if (payload.type === 'spark') { burstVC(vcMode === 'study' ? '#CFE5C2' : '#FF4D6D', 36); appendVcMsg(vcMode === 'study' ? 'Sent quiet kudos!' : 'Sent a Spark!', false); }
           if (payload.type === 'pomo' && payload.state) applyPomoState(payload.state, false);
-          if (payload.type === 'musicEmbed' && payload.url) applyMusicEmbed(payload.url, payload.label);
+          if (payload.type === 'musicEmbed' && payload.url) applyMusicEmbed(payload.url, payload.label, payload.cover);
           if (payload.type === 'stage') {
             openJamAllowed = !!payload.openJam;
             updateStageUI();
@@ -5180,8 +5671,7 @@
         notifyLeave();
         clearInterval(vcIv); vcIv = null;
         stopLofi();
-        if ($('#vmdEmbedFrame')) $('#vmdEmbedFrame').src = '';
-        $('#vmdShell')?.classList.remove('has-embed');
+        $('#vmdShell')?.classList.remove('show-native', 'is-playing');
         callParticipants = [];
         removedUsers = [];
         $('#vcPeopleDrawer')?.classList.remove('is-open');
