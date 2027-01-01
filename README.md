@@ -76,10 +76,20 @@ https://sam-bot-dev.github.io/zing-web/?invite=ZING-DEMO&from=Sammy&room=music
 - **Single self-contained `index.html`** — semantic HTML5, modern CSS custom properties (**Sunny Arcade** tactile pop aesthetic), and vanilla ES6+ JavaScript.
 - **Typography** — [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) + [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans).
 - **Client APIs** — `getUserMedia` (selfie PiP & QR camera scanner), `BarcodeDetector` (native QR scanning with fallback), `Web Share API`, `Canvas 2D` particle bursts, and `localStorage` for friends & personal code.
-- **Real-Time P2P** — [`PeerJS`](https://peerjs.com/) WebRTC (`getUserMedia` + Google STUN + live DataChannel chat & reactions) for zero-backend 2-device calling.
+- **Real-Time P2P (Static Demo)** — [`PeerJS`](https://peerjs.com/) WebRTC (`getUserMedia` + Google STUN + TURN relay + live DataChannel chat & reactions) for zero-backend group calling on GitHub Pages.
+- **Scalable Backend (`server/` & `infra/`)** — Horizontally scalable Node.js WebSocket signaling cluster, Redis Pub/Sub cross-node event bus, **O(1) interest-sharded matchmaking**, token-bucket rate limiting, **ephemeral HMAC TURN auth (`coturn`)**, **HS256 LiveKit SFU JWT token signer**, Prometheus `/metrics`, graceful `SIGTERM` draining, Dockerfile, and multi-node `docker-compose.yml` + NGINX WebSocket load balancer. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **QR Scan & Generate** — [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) + [`jsQR`](https://github.com/cozmo/jsQR) + native `BarcodeDetector` (works on iPhone Safari, Chrome Android & laptops).
 
-> *Note: Live 2-device calling uses peer-to-peer WebRTC via free public PeerJS signaling + Google STUN (no backend server required). Solo `Video`/`Text` buttons run instant demo previews.*
+### Run the Multi-Node Signaling Cluster Locally
+```bash
+docker compose up --build
+```
+Or run unit tests on the core scaling modules (zero installs needed):
+```bash
+cd server && npm test
+```
+
+> *Note: GitHub Pages serves the zero-backend peer-to-peer mesh demo (`index.html`). To scale beyond small groups to 10K–1M+ concurrent users, deploy the included `server/` cluster alongside Redis, `coturn`, and an SFU (LiveKit/mediasoup) as detailed in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).*
 
 ---
 

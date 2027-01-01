@@ -1,0 +1,21 @@
+{
+  "name": "zing-realtime-server",
+  "version": "1.0.0",
+  "description": "Horizontally scalable WebSocket signaling, sharded interest matchmaking, SFU token signing, and ephemeral TURN auth for Zing.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dev": "node --watch src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "ioredis": "^5.4.2"
+  }
+}
