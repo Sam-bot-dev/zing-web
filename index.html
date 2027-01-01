@@ -1165,7 +1165,7 @@
       content: ''; position: absolute; inset: 0;
       background: linear-gradient(180deg, rgba(9,10,18,0.6) 0%, transparent 28%, transparent 66%, rgba(9,10,18,0.82) 100%);
     }
-    .vc-overlay.is-matching .vc-remote img { opacity: 0.14; filter: blur(18px); }
+    .vc-overlay.is-matching .vc-remote > img { opacity: 0; display: none; }
     .vc-waiting-qr {
       margin-top: 18px;
       padding: 10px;
@@ -3351,8 +3351,8 @@
           $('#vcOverlay').classList.remove('has-remote');
           if (isRealCall) {
             $('#vcOverlay').classList.add('is-matching');
-            if (isHostRole) $('#vcWaitQr')?.classList.add('is-shown');
-            setConnStatus(`LIVE · Waiting for ${invCode}`);
+            if (isHostRole && !randActive) $('#vcWaitQr')?.classList.add('is-shown');
+            setConnStatus(randActive ? `LIVE · Waiting in random ${randType}` : `LIVE · Waiting for ${invCode}`);
           }
         }
         renderCallPeople();
